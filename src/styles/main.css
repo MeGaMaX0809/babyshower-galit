@@ -1,0 +1,102 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens: único lugar para cambiar colores, tipografías, radios y sombras.
+ * Tailwind v4 genera utilidades a partir de estas variables (bg-berry-500, font-display, etc.).
+ */
+@theme {
+  --color-berry-50: #fff1f5;
+  --color-berry-100: #ffe0ea;
+  --color-berry-200: #ffc2d6;
+  --color-berry-300: #ff94b6;
+  --color-berry-400: #f8588f;
+  --color-berry-500: #e6266e;
+  --color-berry-600: #c8135a;
+  --color-berry-700: #a20c4a;
+
+  --color-leaf-100: #e7f4dc;
+  --color-leaf-300: #a9d68a;
+  --color-leaf-500: #5a9a3c;
+  --color-leaf-700: #3c6e25;
+
+  --color-cream: #fffaf5;
+  --color-honey: #ffd76a;
+  --color-ink: #4a2a35;
+  --color-ink-soft: #7d5a66;
+
+  --font-display: 'Pacifico', cursive;
+  --font-body: 'Fredoka', ui-rounded, system-ui, sans-serif;
+
+  --radius-card: 1.75rem;
+  --shadow-soft: 0 10px 30px -12px rgb(200 19 90 / 0.25);
+  --shadow-lift: 0 20px 40px -16px rgb(200 19 90 / 0.4);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pop: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
+
+/* Fondo de mantel a cuadros (gingham) parametrizado por tokens. */
+@utility bg-gingham {
+  background-color: var(--color-berry-50);
+  background-image:
+    linear-gradient(90deg, rgb(248 88 143 / 0.12) 50%, transparent 50%),
+    linear-gradient(rgb(248 88 143 / 0.12) 50%, transparent 50%);
+  background-size: 36px 36px;
+}
+
+/* Borde punteado tipo "costura" de la invitación. */
+@utility stitched {
+  outline: 2px dashed var(--color-berry-300);
+  outline-offset: -10px;
+}
+
+/* Componentes base reutilizables (definidos como utilidades para poder combinarlos con variantes). */
+@utility card {
+  @apply rounded-[var(--radius-card)] bg-white/90 shadow-[var(--shadow-soft)] backdrop-blur-sm;
+}
+@utility btn {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 font-semibold transition
+    focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-berry-300
+    disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply bg-berry-500 text-white shadow-[var(--shadow-soft)] hover:bg-berry-600 hover:shadow-[var(--shadow-lift)] active:scale-[0.98];
+}
+@utility btn-ghost {
+  @apply bg-white text-berry-600 ring-2 ring-berry-200 hover:bg-berry-50;
+}
+@utility field {
+  @apply w-full rounded-2xl border-2 border-berry-100 bg-white px-4 py-3 text-ink outline-none transition
+    placeholder:text-ink-soft/60 focus:border-berry-400 focus:ring-4 focus:ring-berry-100;
+}
+@utility chip {
+  @apply cursor-pointer rounded-full bg-white px-4 py-2 text-sm font-semibold text-berry-600 ring-2 ring-berry-200 transition
+    hover:bg-berry-100 aria-pressed:bg-berry-500 aria-pressed:text-white aria-pressed:ring-berry-500;
+}
+@utility section-title {
+  @apply text-center font-display text-4xl text-berry-500 drop-shadow-[0_2px_0_white] sm:text-5xl;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+dialog::backdrop {
+  background: rgb(74 42 53 / 0.45);
+  backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

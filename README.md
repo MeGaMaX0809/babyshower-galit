@@ -1,0 +1,106 @@
+# 🍓 Baby Shower · El jardín de Galit
+
+Plataforma web gratuita para que los invitados vean la lista de regalos y reserven uno, sin que se repitan.
+
+| Capa | Tecnología | Costo |
+|---|---|---|
+| Frontend | Vite + TypeScript + Tailwind CSS v4 + Three.js | Gratis |
+| Hosting | Netlify o Cloudflare Pages (CDN global) | Gratis |
+| Base de datos | Google Sheets | Gratis |
+| API + correos | Google Apps Script (Web App + MailApp) | Gratis (~100 correos/día) |
+
+---
+
+## 1. Correr en local
+
+```bash
+npm install
+npm run dev        # http://localhost:5173 (modo demostración si no hay VITE_API_URL)
+npm test           # pruebas del dominio
+npm run build      # genera dist/
+```
+
+## 2. Configurar el backend (Google Sheets + Apps Script)
+
+1. Crea una hoja nueva en [sheets.new](https://sheets.new) llamada, por ejemplo, *Baby Shower Galit*.
+2. Menú **Extensiones → Apps Script**.
+3. Crea un archivo por cada archivo de la carpeta `apps-script/` (`Config.gs`, `Main.gs`, `SheetRepository.gs`, `GiftService.gs`, `ReservationService.gs`, `MailService.gs`, `Setup.gs`) y pega su contenido.
+4. En **Configuración del proyecto (⚙️)** activa *"Mostrar el archivo de manifiesto appsscript.json"* y reemplázalo con el de `apps-script/appsscript.json`.
+5. Edita `Config.gs` (correo de los papás en `NOTIFY_OWNER_EMAIL`, y `SITE_URL` cuando tengas la URL pública).
+6. Selecciona la función **`setup`** y presiona ▶ **Ejecutar**. Acepta los permisos (Google advertirá que la app no está verificada: *Configuración avanzada → Ir a…*). Se crean las hojas **Regalos** y **Reservas**.
+7. **Implementar → Nueva implementación → Tipo: Aplicación web**
+   - Ejecutar como: **Yo**
+   - Quién tiene acceso: **Cualquier usuario**
+8. Copia la URL que termina en `/exec`.
+
+> ⚠️ Cada vez que cambies código en Apps Script: **Implementar → Gestionar implementaciones → ✏️ → Versión: Nueva versión**. Así la URL no cambia.
+
+### Administrar regalos (hoja `Regalos`)
+
+| Columna | Ejemplo | Notas |
+|---|---|---|
+| `id` | `coche` | Único, sin espacios. No lo cambies después de publicar. |
+| `nombre` | Coche de paseo | |
+| `descripcion` | Liviano y plegable | Opcional |
+| `categoria` | Paseo | Genera los filtros automáticamente |
+| `precio` | 189990 | Opcional, sin puntos |
+| `cantidad` | 1 | `1` = regalo único · `>1` = varias unidades |
+| `imagen_url` | https://… | Opcional (si falta se muestra un ícono) |
+| `enlace_tienda` | https://… | Opcional |
+| `activo` | si / no | `no` oculta el regalo |
+| `orden` | 1 | Orden de aparición |
+
+### Ver o cancelar reservas (hoja `Reservas`)
+
+Ahí verás fecha, regalo, cantidad, nombre, apellido y correo. Para liberar un regalo cambia `estado` a **cancelada** (lista desplegable). Los invitados **nunca** ven quién reservó qué.
+
+## 3. Publicar el frontend (gratis)
+
+### Opción A: Netlify
+1. Sube este proyecto a un repositorio de GitHub.
+2. En [app.netlify.com](https://app.netlify.com) → *Add new site → Import from Git* → elige el repo (detecta `netlify.toml`).
+3. *Site configuration → Environment variables* → `VITE_API_URL` = URL `/exec` de Apps Script.
+4. *Deploy*. Puedes cambiar el subdominio a algo como `babyshower-galit.netlify.app`.
+
+### Opción B: Cloudflare Pages
+*Workers & Pages → Create → Pages → Connect to Git* · Build command `npm run build` · Output `dist` · variable `VITE_API_URL`.
+
+## 4. Disponibilidad (que no se caiga en enero)
+
+- **Hosting estático en CDN**: no hay servidor que se caiga; Netlify y Cloudflare sirven desde cientos de ubicaciones.
+- **Caché del catálogo** en Apps Script (60 s) → respuestas rápidas aunque muchos entren a la vez.
+- **LockService** → dos personas no pueden reservar la última unidad al mismo tiempo.
+- **Respaldo local**: si la API no responde, la página muestra la última lista guardada en el navegador del invitado.
+- **Three.js se carga después** y sólo si el dispositivo soporta WebGL; si falla, la página sigue igual.
+- Endpoint de salud: `TU_URL_EXEC?action=health` (sirve para un monitor gratuito como UptimeRobot).
+- Haz la reserva de prueba unos días antes y revisa la cuota de correo con la función `diagnostico`.
+
+## 5. Arquitectura
+
+```
+src/
+├── config/            # Parámetros: evento (event.config.ts) y técnicos (app.config.ts)
+├── domain/            # Reglas de negocio puras + tests (sin DOM, sin red)
+├── services/          # Puerto GiftRepository + implementaciones (Apps Script / Mock), caché y caso de uso
+├── ui/                # Componentes, store de estado, utilidades DOM seguras (escape XSS)
+├── three/             # Escena 3D decorativa, carga diferida
+├── styles/main.css    # Design tokens de Tailwind (@theme): colores, fuentes, radios, sombras
+└── main.ts            # Composition root: único lugar donde se conectan las dependencias
+apps-script/           # Backend: transporte (Main) → servicios → repositorio de hojas
+```
+
+- **S**: cada módulo tiene una sola responsabilidad (validar, persistir, renderizar, enviar correo…).
+- **O**: nuevas fuentes de datos se agregan con otra clase en `services/` + una línea en `repository-factory.ts`.
+- **L/I**: `GiftRepository` es una interfaz mínima; `Mock` y `AppsScript` son intercambiables.
+- **D**: la UI depende de `GiftService`/`GiftRepository`, nunca de `fetch` ni de Google directamente.
+
+### Cambios frecuentes
+
+| Quiero cambiar… | Archivo |
+|---|---|
+| Fecha, lugar, textos, nombre | `src/config/event.config.ts` y `apps-script/Config.gs` |
+| Colores, tipografías, bordes | `src/styles/main.css` (`@theme`) |
+| Imagen de invitación | `public/invitacion.jpg` |
+| Íconos por categoría | `src/config/app.config.ts` |
+| Elementos 3D | `src/three/garden-scene.ts` (`sceneTheme`) |
+| Texto del correo | `apps-script/MailService.gs` |

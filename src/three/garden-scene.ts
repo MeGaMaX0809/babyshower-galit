@@ -1,0 +1,180 @@
+import * as THREE from 'three';
+
+/** Parámetros visuales de la escena 3D (colores alineados con los tokens de Tailwind). */
+export const sceneTheme = {
+  strawberry: 0xe6266e,
+  leaf: 0x5a9a3c,
+  seed: 0xffe9a8,
+  petal: 0xffffff,
+  flowerCenter: 0xffd76a,
+  heart: 0xff94b6,
+  counts: { strawberries: 9, flowers: 9, hearts: 7 },
+  maxPixelRatio: 1.5,
+} as const;
+
+interface Floater {
+  object: THREE.Object3D;
+  baseY: number;
+  speed: number;
+  phase: number;
+  spin: THREE.Vector3;
+}
+
+const createStrawberry = (): THREE.Group => {
+  const group = new THREE.Group();
+  const profile = [
+    [0, -1], [0.25, -0.85], [0.5, -0.5], [0.68, -0.05], [0.72, 0.3], [0.6, 0.6], [0.3, 0.78], [0, 0.8],
+  ].map(([x, y]) => new THREE.Vector2(x, y));
+  const body = new THREE.Mesh(
+    new THREE.LatheGeometry(profile, 24),
+    new THREE.MeshStandardMaterial({ color: sceneTheme.strawberry, roughness: 0.45 }),
+  );
+  group.add(body);
+
+  const seedGeometry = new THREE.SphereGeometry(0.04, 6, 6);
+  const seedMaterial = new THREE.MeshStandardMaterial({ color: sceneTheme.seed });
+  for (let i = 0; i < 18; i++) {
+    const y = -0.7 + (i % 6) * 0.22;
+    const angle = i * 2.4;
+    const radius = 0.68 - Math.abs(y - 0.15) * 0.35;
+    const seed = new THREE.Mesh(seedGeometry, seedMaterial);
+    seed.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+    group.add(seed);
+  }
+
+  const leafMaterial = new THREE.MeshStandardMaterial({ color: sceneTheme.leaf, roughness: 0.6 });
+  for (let i = 0; i < 5; i++) {
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), leafMaterial);
+    leaf.scale.set(1, 0.25, 0.5);
+    const angle = (i / 5) * Math.PI * 2;
+    leaf.position.set(Math.cos(angle) * 0.28, 0.82, Math.sin(angle) * 0.28);
+    leaf.rotation.y = -angle;
+    group.add(leaf);
+  }
+  return group;
+};
+
+const createFlower = (): THREE.Group => {
+  const group = new THREE.Group();
+  const petalMaterial = new THREE.MeshStandardMaterial({ color: sceneTheme.petal, roughness: 0.5 });
+  for (let i = 0; i < 5; i++) {
+    const petal = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), petalMaterial);
+    petal.scale.set(1, 0.3, 0.6);
+    const angle = (i / 5) * Math.PI * 2;
+    petal.position.set(Math.cos(angle) * 0.32, 0, Math.sin(angle) * 0.32);
+    petal.rotation.y = -angle;
+    group.add(petal);
+  }
+  const center = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 12, 10),
+    new THREE.MeshStandardMaterial({ color: sceneTheme.flowerCenter, roughness: 0.4 }),
+  );
+  center.position.y = 0.06;
+  group.add(center);
+  group.rotation.x = Math.PI / 2.5;
+  return group;
+};
+
+const createHeart = (): THREE.Mesh => {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, -0.5);
+  shape.bezierCurveTo(-0.6, -0.1, -0.6, 0.45, 0, 0.2);
+  shape.bezierCurveTo(0.6, 0.45, 0.6, -0.1, 0, -0.5);
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.18, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 3 });
+  geometry.center();
+  return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: sceneTheme.heart, roughness: 0.35 }));
+};
+
+/**
+ * Fondo 3D decorativo: frutillas, flores y corazones flotando.
+ * Es progresivo: si WebGL falla, la página sigue funcionando sin él.
+ */
+export const startGardenScene = (canvas: HTMLCanvasElement, reducedMotion: boolean): (() => void) => {
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, sceneTheme.maxPixelRatio));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.z = 14;
+
+  scene.add(new THREE.AmbientLight(0xffffff, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.8);
+  sun.position.set(4, 6, 8);
+  scene.add(sun);
+
+  const floaters: Floater[] = [];
+  const spawn = (factory: () => THREE.Object3D, count: number, scale: number) => {
+    for (let i = 0; i < count; i++) {
+      const object = factory();
+      const s = scale * (0.7 + Math.random() * 0.6);
+      object.scale.multiplyScalar(s);
+      // Se ubican hacia los costados para no competir con el contenido central.
+      const side = i % 2 === 0 ? 1 : -1;
+      object.position.set(side * (4.5 + Math.random() * 6), (Math.random() - 0.5) * 14, -Math.random() * 8);
+      object.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
+      scene.add(object);
+      floaters.push({
+        object,
+        baseY: object.position.y,
+        speed: 0.3 + Math.random() * 0.4,
+        phase: Math.random() * Math.PI * 2,
+        spin: new THREE.Vector3(Math.random() * 0.3, 0.2 + Math.random() * 0.4, Math.random() * 0.2),
+      });
+    }
+  };
+  spawn(createStrawberry, sceneTheme.counts.strawberries, 0.7);
+  spawn(createFlower, sceneTheme.counts.flowers, 0.6);
+  spawn(createHeart, sceneTheme.counts.hearts, 0.55);
+
+  const pointer = new THREE.Vector2();
+  const onPointerMove = (e: PointerEvent) => {
+    pointer.set(e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5);
+  };
+
+  const resize = () => {
+    const { innerWidth: w, innerHeight: h } = window;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
+  resize();
+
+  const clock = new THREE.Clock();
+  let frame = 0;
+  const tick = () => {
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+    for (const f of floaters) {
+      f.object.position.y = f.baseY + Math.sin(t * f.speed + f.phase) * 0.6;
+      f.object.rotation.x += f.spin.x * dt;
+      f.object.rotation.y += f.spin.y * dt;
+    }
+    camera.position.x += (pointer.x * 1.5 - camera.position.x) * 0.03;
+    camera.position.y += (-pointer.y * 1.0 - camera.position.y) * 0.03;
+    camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+    frame = requestAnimationFrame(tick);
+  };
+
+  const onVisibility = () => {
+    cancelAnimationFrame(frame);
+    if (!document.hidden && !reducedMotion) frame = requestAnimationFrame(tick);
+  };
+
+  window.addEventListener('resize', resize);
+  if (reducedMotion) {
+    renderer.render(scene, camera);
+  } else {
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
+    frame = requestAnimationFrame(tick);
+  }
+
+  return () => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener('resize', resize);
+    window.removeEventListener('pointermove', onPointerMove);
+    document.removeEventListener('visibilitychange', onVisibility);
+    renderer.dispose();
+  };
+};
