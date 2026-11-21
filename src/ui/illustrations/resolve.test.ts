@@ -17,6 +17,23 @@ describe('resolveIllustration', () => {
     expect(resolveIllustration(gift('Silla para auto'))).toBe('carSeat');
   });
 
+  it('asigna ilustraciones distintas a la lista real de regalos', () => {
+    expect(resolveIllustration(gift('Cuna / Moisés', 'Dormir'))).toBe('sleep');
+    expect(resolveIllustration(gift('Mecedora de bebé', 'Dormir'))).toBe('rocker');
+    expect(resolveIllustration(gift('Protector de colchón', 'Dormir'))).toBe('blanket');
+    expect(resolveIllustration(gift('Bañera', 'Higiene'))).toBe('bath');
+    expect(resolveIllustration(gift('Kit de aseo de bebé', 'Higiene'))).toBe('health');
+    expect(resolveIllustration(gift('Paño de baño', 'Higiene'))).toBe('towel');
+    expect(resolveIllustration(gift('Pañalera', 'Paseo'))).toBe('bag');
+    expect(resolveIllustration(gift('Esterilizador de teteros', 'Alimentación'))).toBe('bottle');
+    // Regalos de cantidad libre
+    expect(resolveIllustration(gift('Pañales (todas las tallas)', 'Higiene'))).toBe('diaper');
+    expect(resolveIllustration(gift('Toallitas húmedas', 'Higiene'))).toBe('wipes');
+    expect(resolveIllustration(gift('Baberos', 'Alimentación'))).toBe('bib');
+    expect(resolveIllustration(gift('Pañitos de tela', 'Higiene'))).toBe('cloth');
+    expect(resolveIllustration(gift('Ropa de bebé', 'Ropa'))).toBe('onesie');
+  });
+
   it('usa la categoría si el nombre no coincide', () => {
     expect(resolveIllustration(gift('Set sorpresa', 'Juguetes'))).toBe('teddy');
     expect(resolveIllustration(gift('Algo especial', 'Alimentación'))).toBe('bottle');
