@@ -1,10 +1,33 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
+import { buildIcs, ICS_FILE_NAME } from './src/calendar/ics';
+import { eventConfig } from './src/config/event.config';
+
+/**
+ * URL pública del sitio. WhatsApp y otras redes exigen URLs absolutas en las
+ * etiquetas Open Graph. Netlify define `URL` automáticamente durante el build.
+ */
+const siteUrl = (process.env.VITE_SITE_URL ?? process.env.URL ?? 'https://babyshower-galit.netlify.app').replace(/\/$/, '');
+
+/** Reemplaza %SITE_URL% en index.html y genera el archivo de calendario a partir de event.config.ts. */
+const eventAssets = (): Plugin => ({
+  name: 'event-assets',
+  transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', siteUrl),
+  configureServer(server) {
+    server.middlewares.use(`/${ICS_FILE_NAME}`, (_req, res) => {
+      res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+      res.end(buildIcs(eventConfig, siteUrl));
+    });
+  },
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: ICS_FILE_NAME, source: buildIcs(eventConfig, siteUrl) });
+  },
+});
 
 export default defineConfig({
-  plugins: [tailwindcss()],
+  plugins: [tailwindcss(), eventAssets()],
   build: {
-    target: 'es2020',
+    target: ['es2020', 'safari14'],
     // El chunk de three (~130 kB gzip) se carga de forma diferida, no bloquea la página.
     chunkSizeWarningLimit: 600,
     rollupOptions: {

@@ -7,7 +7,7 @@ export const createHero = (config: EventConfig, format: Formatters): HTMLElement
   const date = new Date(config.startsAt);
   return toElement(html`
     <section id="inicio" class="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 pb-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:pt-16">
-      <div class="animate-pop text-center lg:text-left">
+      <div data-hero-content class="animate-pop text-center lg:text-left">
         <p class="mb-2 inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-1.5 text-sm font-semibold text-leaf-700 shadow-sm">
           🌼 ${format.longDate(date)}
         </p>
@@ -21,7 +21,7 @@ export const createHero = (config: EventConfig, format: Formatters): HTMLElement
           <a href="#evento" class="btn btn-ghost text-lg">${icons.calendar()} Detalles del evento</a>
         </div>
       </div>
-      <figure class="mx-auto w-full max-w-sm animate-float">
+      <figure data-hero-content class="mx-auto w-full max-w-sm animate-float">
         <img
           src="${config.invitationImage}"
           alt="Invitación al ${config.eyebrow} de ${config.babyName}"

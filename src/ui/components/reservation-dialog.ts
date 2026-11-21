@@ -30,7 +30,7 @@ export class ReservationDialog {
 
   constructor(private readonly deps: ReservationDialogDeps) {
     this.element = toElement<HTMLDialogElement>(html`
-      <dialog class="m-auto w-[min(92vw,30rem)] rounded-[var(--radius-card)] bg-cream p-0 text-ink shadow-[var(--shadow-lift)] open:animate-pop" aria-labelledby="reserve-title">
+      <dialog class="m-auto max-h-[90dvh] w-[min(92vw,30rem)] overflow-y-auto overscroll-contain rounded-[var(--radius-card)] bg-cream p-0 text-ink shadow-[var(--shadow-lift)] open:animate-pop" aria-labelledby="reserve-title">
         <div data-body></div>
       </dialog>
     `);
@@ -42,13 +42,19 @@ export class ReservationDialog {
     this.element.addEventListener('cancel', (event) => {
       if (this.submitting) event.preventDefault();
     });
+    // Se libera el scroll de la página al cerrar por cualquier vía (botón, fondo o tecla Esc).
+    this.element.addEventListener('close', () => document.documentElement.classList.remove('overflow-hidden'));
   }
 
   open(gift: Gift): void {
     this.gift = gift;
     this.renderForm(gift);
+    // Evita que en iPhone la página de fondo se desplace mientras el modal está abierto.
+    document.documentElement.classList.add('overflow-hidden');
     this.element.showModal();
-    query<HTMLInputElement>(this.element, 'input[name="firstName"]').focus();
+    // En pantallas táctiles no se abre el teclado de inmediato: el invitado ve primero el regalo elegido.
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
+    if (!isTouch) query<HTMLInputElement>(this.element, 'input[name="firstName"]').focus();
   }
 
   close(): void {

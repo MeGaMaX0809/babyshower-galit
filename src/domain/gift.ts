@@ -4,7 +4,6 @@ export interface Gift {
   readonly name: string;
   readonly description: string;
   readonly category: string;
-  readonly price: number | null;
   readonly imageUrl: string;
   readonly storeUrl: string;
   /** Unidades deseadas (1 = regalo único). */

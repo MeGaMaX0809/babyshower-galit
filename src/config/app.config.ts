@@ -22,16 +22,3 @@ export const appConfig: AppConfig = {
   /** Refresca la lista cada cierto tiempo para reflejar reservas de otros invitados. */
   refreshIntervalMs: 60_000,
 };
-
-/** Emoji ilustrativo por categoría cuando un regalo no tiene imagen. */
-export const categoryEmoji: Readonly<Record<string, string>> = {
-  Paseo: '🛒',
-  Higiene: '🛁',
-  Ropa: '👶',
-  Alimentación: '🍼',
-  Dormir: '🌙',
-  Juguetes: '🧸',
-  Salud: '🩺',
-};
-
-export const defaultGiftEmoji = '🎁';

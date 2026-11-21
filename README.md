@@ -43,7 +43,7 @@ npm run build      # genera dist/
 | `nombre` | Coche de paseo | |
 | `descripcion` | Liviano y plegable | Opcional |
 | `categoria` | Paseo | Genera los filtros automáticamente |
-| `precio` | 189990 | Opcional, sin puntos |
+| `precio` | 189990 | Opcional. **No se muestra** en la página (sólo referencia para los papás) |
 | `cantidad` | 1 | `1` = regalo único · `>1` = varias unidades |
 | `imagen_url` | https://… | Opcional (si falta se muestra un ícono) |
 | `enlace_tienda` | https://… | Opcional |
@@ -100,7 +100,12 @@ apps-script/           # Backend: transporte (Main) → servicios → repositori
 |---|---|
 | Fecha, lugar, textos, nombre | `src/config/event.config.ts` y `apps-script/Config.gs` |
 | Colores, tipografías, bordes | `src/styles/main.css` (`@theme`) |
-| Imagen de invitación | `public/invitacion.jpg` |
-| Íconos por categoría | `src/config/app.config.ts` |
+| Imagen de invitación | `public/invitacion.jpg` (y regenerar `public/og-invitacion.jpg`, 1200×630, para WhatsApp) |
+| Ilustración de cada regalo | `src/config/illustrations.config.ts` (palabras clave) o columna `imagen_url` |
+| Dibujos de las ilustraciones | `src/ui/illustrations/art.ts` |
+| Intensidad de animaciones | variables `--motion-*` y `--hero-*` en `src/styles/main.css` |
+| Recordatorio del calendario | `reminderHoursBefore` en `src/config/event.config.ts` |
+
+> El archivo `evento.ics` (botón "Agregar a mi calendario") se genera solo en cada build a partir de `event.config.ts`.
 | Elementos 3D | `src/three/garden-scene.ts` (`sceneTheme`) |
 | Texto del correo | `apps-script/MailService.gs` |

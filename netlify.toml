@@ -11,6 +11,13 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Archivo de calendario: el tipo MIME correcto hace que iPhone/Android lo abran con la app de calendario.
+[[headers]]
+  for = "/evento.ics"
+  [headers.values]
+    Content-Type = "text/calendar; charset=utf-8"
+    Content-Disposition = "inline; filename=\"evento.ics\""
+
 [[headers]]
   for = "/*"
   [headers.values]
