@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 import { buildIcs, ICS_FILE_NAME } from './src/calendar/ics';
@@ -31,6 +32,11 @@ export default defineConfig({
     // El chunk de three (~130 kB gzip) se carga de forma diferida, no bloquea la página.
     chunkSizeWarningLimit: 600,
     rollupOptions: {
+      // Dos páginas: la lista pública (/) y el panel privado de papás (/papas/).
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        papas: fileURLToPath(new URL('./papas/index.html', import.meta.url)),
+      },
       output: {
         // Three.js va en su propio chunk: se descarga sólo si el dispositivo lo soporta.
         manualChunks: { three: ['three'] },

@@ -6,6 +6,7 @@
   "description": "Lista de regalos del baby shower de Galit",
   "scripts": {
     "dev": "vite",
+    "dev:demo": "vite --mode demo",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",

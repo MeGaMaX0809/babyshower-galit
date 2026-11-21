@@ -54,6 +54,17 @@ npm run build      # genera dist/
 
 Ahí verás fecha, regalo, cantidad, nombre, apellido y correo. Para liberar un regalo cambia `estado` a **cancelada** (lista desplegable). Los invitados **nunca** ven quién reservó qué.
 
+### Panel de papás (`/papas`)
+
+Página privada con quién reservó cada regalo, búsqueda, filtros y descarga a Excel: `https://TU-SITIO.netlify.app/papas`.
+
+1. En Apps Script agrega el archivo `AdminService` (contenido de `apps-script/AdminService.gs`) y actualiza `Main`, `GiftService` y `SheetRepository`.
+2. **⚙️ Configuración del proyecto → Propiedades del script → Agregar propiedad**: nombre `ADMIN_KEY`, valor = una clave de al menos 6 caracteres (mejor 10+, sin datos obvios).
+3. **Implementar → Gestionar implementaciones → ✏️ → Nueva versión**.
+4. Comparte la clave con los papás por un canal privado. Para cambiarla, edita la propiedad (no requiere nueva versión).
+
+Seguridad: la clave vive sólo en Apps Script; tras 8 intentos fallidos el panel se bloquea 15 minutos. Para probar sin datos reales: `npm run dev:demo` (clave `demo123`).
+
 ## 3. Publicar el frontend (gratis)
 
 ### Opción A: Netlify

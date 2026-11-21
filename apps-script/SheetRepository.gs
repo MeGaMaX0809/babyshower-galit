@@ -50,6 +50,23 @@ var SheetRepository = {
     return counts;
   },
 
+  /** Reservas activas con datos de los invitados (sólo para el panel de papás). */
+  getActiveReservations: function () {
+    return this.readObjects_(CONFIG.SHEETS.RESERVATIONS)
+      .filter(function (r) { return String(r.estado || '').trim().toLowerCase() === CONFIG.RESERVATION_ACTIVE; })
+      .map(function (r) {
+        return {
+          id: String(r.reserva_id || ''),
+          giftId: String(r.regalo_id || '').trim(),
+          quantity: parseInt(r.cantidad, 10) || 0,
+          firstName: String(r.nombre || ''),
+          lastName: String(r.apellido || ''),
+          email: String(r.email || ''),
+          createdAt: r.fecha instanceof Date ? r.fecha.toISOString() : String(r.fecha || ''),
+        };
+      });
+  },
+
   appendReservation: function (reservation) {
     var sheet = this.sheet_(CONFIG.SHEETS.RESERVATIONS);
     var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
