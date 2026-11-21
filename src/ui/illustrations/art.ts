@@ -144,6 +144,20 @@ const art: Record<IllustrationKind, string> = {
     <rect x="32" y="30" width="56" height="22" rx="9" fill="none"/>
     ${tinyBerry(60, 40)}`,
 
+  bib: `
+    <path d="M38 24 Q60 40 82 24" fill="none" stroke-width="5" class="stroke-leaf-500"/>
+    <path d="M36 26 Q24 34 26 56 Q28 92 60 98 Q92 92 94 56 Q96 34 84 26 Q74 46 60 46 Q46 46 36 26 Z" class="fill-white"/>
+    <path d="M34 62 Q60 74 86 62" fill="none" class="stroke-berry-200" stroke-width="3" stroke-dasharray="4 5"/>
+    ${tinyBerry(60, 80)}`,
+
+  cloth: `
+    <path d="M24 34 H96 V86 Q96 94 88 94 H32 Q24 94 24 86 Z" class="fill-berry-100"/>
+    <path d="M32 42 H88 V86 H32 Z" fill="none" class="stroke-white" stroke-width="3" stroke-dasharray="5 5"/>
+    <path d="M96 66 L74 94 H88 Q96 94 96 86 Z" class="fill-berry-300"/>
+    <circle cx="44" cy="54" r="3" class="fill-white" stroke="none"/><circle cx="60" cy="62" r="3" class="fill-white" stroke="none"/><circle cx="48" cy="74" r="3" class="fill-white" stroke="none"/>
+    <path d="M24 34 H96 V86 Q96 94 88 94 H32 Q24 94 24 86 Z" fill="none"/>
+    ${tinyBerry(70, 50)}`,
+
   gift: `
     <rect x="22" y="50" width="76" height="50" rx="8" class="fill-berry-300"/>
     <rect x="16" y="38" width="88" height="16" rx="6" class="fill-berry-200"/>

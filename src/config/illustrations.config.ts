@@ -24,6 +24,8 @@ export type IllustrationKind =
   | 'health'
   | 'rocker'
   | 'towel'
+  | 'bib'
+  | 'cloth'
   | 'gift';
 
 export interface IllustrationRule {
@@ -37,11 +39,13 @@ export const illustrationRules: readonly IllustrationRule[] = [
   { kind: 'stroller', keywords: ['coche', 'carrito', 'travel system'] },
   { kind: 'bag', keywords: ['bolso', 'panalera', 'mochila', 'canguro', 'fular', 'portabebe'] },
   { kind: 'wipes', keywords: ['toallita'] },
+  { kind: 'cloth', keywords: ['panito', 'muselina', 'tuto'] },
+  { kind: 'bib', keywords: ['babero'] },
   { kind: 'towel', keywords: ['pano', 'toalla', 'bata de bano', 'capa de bano'] },
   { kind: 'rocker', keywords: ['mecedora', 'silla nido', 'hamaca', 'columpio', 'saltarin'] },
   { kind: 'diaper', keywords: ['panal'] },
   { kind: 'pacifier', keywords: ['chupete', 'mordedor'] },
-  { kind: 'bottle', keywords: ['mamadera', 'biberon', 'esterilizador', 'extractor', 'leche', 'babero'] },
+  { kind: 'bottle', keywords: ['mamadera', 'biberon', 'esterilizador', 'extractor', 'leche', 'tetero'] },
   { kind: 'blanket', keywords: ['manta', 'frazada', 'cobertor', 'sabana', 'arrullo', 'saco de dormir', 'cobija', 'colchon'] },
   { kind: 'sleep', keywords: ['cuna', 'colecho', 'moises', 'dormir', 'almohada', 'movil', 'lampara', 'velador'] },
   { kind: 'bath', keywords: ['tina', 'bano', 'banera', 'esponja', 'shampoo', 'jabon', 'cambiador', 'mudador'] },

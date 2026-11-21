@@ -26,6 +26,12 @@ describe('resolveIllustration', () => {
     expect(resolveIllustration(gift('Paño de baño', 'Higiene'))).toBe('towel');
     expect(resolveIllustration(gift('Pañalera', 'Paseo'))).toBe('bag');
     expect(resolveIllustration(gift('Esterilizador de teteros', 'Alimentación'))).toBe('bottle');
+    // Regalos de cantidad libre
+    expect(resolveIllustration(gift('Pañales (todas las tallas)', 'Higiene'))).toBe('diaper');
+    expect(resolveIllustration(gift('Toallitas húmedas', 'Higiene'))).toBe('wipes');
+    expect(resolveIllustration(gift('Baberos', 'Alimentación'))).toBe('bib');
+    expect(resolveIllustration(gift('Pañitos de tela', 'Higiene'))).toBe('cloth');
+    expect(resolveIllustration(gift('Ropa de bebé', 'Ropa'))).toBe('onesie');
   });
 
   it('usa la categoría si el nombre no coincide', () => {
