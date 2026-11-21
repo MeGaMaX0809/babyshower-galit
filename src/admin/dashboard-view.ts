@@ -10,7 +10,7 @@ import {
   type StatusFilter,
 } from '../domain/admin-report';
 import { toFriendlyMessage } from '../domain/errors';
-import { remainingOf, statusOf } from '../domain/gift';
+import { remainingOf, statusOf, type Gift } from '../domain/gift';
 import { html, query, toElement, type SafeHtml } from '../ui/dom';
 import { icons } from '../ui/icons';
 import { illustration } from '../ui/illustrations/art';
@@ -49,10 +49,18 @@ const statusBadge = (group: GiftWithReservations): SafeHtml => {
       return html`<span class="rounded-full bg-leaf-500 px-3 py-1 text-xs font-bold text-white">Completo</span>`;
     case 'partial':
       return html`<span class="rounded-full bg-honey px-3 py-1 text-xs font-bold text-ink">Faltan ${remainingOf(group.gift)}</span>`;
+    case 'open':
+      return html`<span class="rounded-full bg-leaf-100 px-3 py-1 text-xs font-bold text-leaf-700">Libre</span>`;
     case 'available':
       return html`<span class="rounded-full bg-berry-100 px-3 py-1 text-xs font-bold text-berry-700">Sin reservas</span>`;
   }
 };
+
+/** "3 de 6 reservados" con tope, o "12 reservados · sin límite" con cantidad libre. */
+const quantityText = (gift: Gift): string =>
+  gift.quantityTotal === null
+    ? `${gift.quantityReserved} reservado${gift.quantityReserved === 1 ? '' : 's'} · sin límite`
+    : `${gift.quantityReserved} de ${gift.quantityTotal} reservado${gift.quantityTotal === 1 ? '' : 's'}`;
 
 /** Panel con resumen, búsqueda, filtros y la lista de quién reservó qué. */
 export class AdminDashboard {
@@ -153,8 +161,8 @@ export class AdminDashboard {
   private render(): void {
     const s = summarize(this.report);
     query(this.element, '[data-stats]').innerHTML = html`
-      ${stat(`${s.giftsComplete}/${s.giftsTotal}`, 'Regalos completos')}
-      ${stat(`${s.unitsReserved}/${s.unitsTotal}`, 'Unidades reservadas')}
+      ${stat(`${s.giftsComplete}/${s.giftsWithLimit}`, 'Regalos completos', s.giftsWithLimit < s.giftsTotal ? 'sin contar los de cantidad libre' : '')}
+      ${stat(s.unitsReserved, 'Unidades reservadas', 'en total')}
       ${stat(s.guests, 'Invitados', 'que ya reservaron')}
       ${stat(s.giftsWithoutReservations, 'Sin reservas', 'aún disponibles')}
     `.value;
@@ -188,7 +196,7 @@ export class AdminDashboard {
               <h2 class="font-bold text-ink">${gift.name}</h2>
               ${statusBadge(group)}
             </div>
-            <p class="text-sm text-ink-soft">${gift.category} · ${gift.quantityReserved} de ${gift.quantityTotal} reservado${gift.quantityTotal === 1 ? '' : 's'}</p>
+            <p class="text-sm text-ink-soft">${gift.category} · ${quantityText(gift)}</p>
           </div>
         </div>
         ${reservations.length

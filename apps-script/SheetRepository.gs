@@ -32,11 +32,22 @@ var SheetRepository = {
           price: r.precio === '' || r.precio === null ? null : Number(r.precio),
           imageUrl: String(r.imagen_url || '').trim(),
           storeUrl: String(r.enlace_tienda || '').trim(),
-          quantityTotal: Math.max(1, parseInt(r.cantidad, 10) || 1),
+          quantityTotal: SheetRepository.parseQuantity_(r.cantidad),
           active: !(r.activo === false || String(r.activo).toLowerCase() === 'no' || String(r.activo).toUpperCase() === 'FALSE'),
           order: Number(r.orden) || 0,
         };
       });
+  },
+
+  /**
+   * Columna "cantidad": un número (1 = único, >1 = con tope) o la palabra "libre"
+   * (también "sin limite" / "ilimitado") para cantidad sin límite → null.
+   */
+  parseQuantity_: function (value) {
+    var text = String(value === null || value === undefined ? '' : value)
+      .trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (text === 'libre' || text === 'sin limite' || text === 'ilimitado') return null;
+    return Math.max(1, parseInt(text, 10) || 1);
   },
 
   /** Suma de unidades reservadas (sólo reservas activas) por id de regalo. */

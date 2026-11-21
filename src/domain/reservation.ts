@@ -1,4 +1,4 @@
-import { remainingOf, type Gift } from './gift';
+import { MAX_UNITS_PER_RESERVATION, remainingOf, type Gift } from './gift';
 
 export interface ReservationRequest {
   readonly giftId: string;
@@ -61,6 +61,8 @@ export const validateReservation = (req: ReservationRequest, gift: Gift): Valida
 
   if (!Number.isInteger(req.quantity) || req.quantity < 1) {
     errors.quantity = 'La cantidad debe ser al menos 1.';
+  } else if (req.quantity > MAX_UNITS_PER_RESERVATION) {
+    errors.quantity = `Puedes reservar hasta ${MAX_UNITS_PER_RESERVATION} unidades por vez.`;
   } else if (req.quantity > remaining) {
     errors.quantity =
       remaining === 0

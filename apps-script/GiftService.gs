@@ -43,11 +43,11 @@ var GiftService = {
           name: g.name,
           description: g.description,
           category: g.category,
-          price: g.price,
           imageUrl: g.imageUrl,
           storeUrl: g.storeUrl,
+          // null = cantidad libre (sin límite).
           quantityTotal: g.quantityTotal,
-          quantityReserved: Math.min(g.quantityTotal, counts[g.id] || 0),
+          quantityReserved: g.quantityTotal === null ? counts[g.id] || 0 : Math.min(g.quantityTotal, counts[g.id] || 0),
         };
       });
   },
