@@ -1,7 +1,7 @@
 import { remainingOf, type Gift } from './gift';
 import { normalizeText } from './text';
 
-/** Reserva con los datos del invitado. Sólo existe en el panel de papás. */
+/** Reserva con los datos del invitado. Sólo existe en el panel de organización. */
 export interface GuestReservation {
   readonly id: string;
   readonly giftId: string;

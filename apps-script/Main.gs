@@ -4,7 +4,7 @@
  *
  * GET  ?action=gifts                       -> lista pública de regalos (sin datos de invitados)
  * POST {action:'reserve', payload:{...}}   -> crea una reserva
- * POST {action:'admin-report', key:'...'}  -> panel de papás (requiere clave)
+ * POST {action:'admin-report', key:'...'}  -> panel de organización (requiere clave)
  */
 function doGet(e) {
   return Http.handle(function () {

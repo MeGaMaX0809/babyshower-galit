@@ -15,14 +15,14 @@ export const createLoginView = (deps: LoginViewDeps): HTMLElement => {
     <main class="px-safe pt-safe grid min-h-dvh place-items-center py-10">
       <form class="card w-full max-w-sm animate-pop p-8 text-center" novalidate>
         <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-berry-100 text-berry-500">${icons.lock('h-8 w-8')}</span>
-        <h1 class="mt-4 font-display text-4xl text-berry-500">Panel de papás</h1>
+        <h1 class="mt-4 font-display text-4xl text-berry-500">Panel de organización</h1>
         <p class="mt-2 text-ink-soft">Lista de quién reservó cada regalo para ${deps.babyName} 🍓</p>
 
         <label class="mt-6 block text-left">
           <span class="text-sm font-semibold">Clave de acceso</span>
           <!-- autocomplete permite que el llavero de iPhone/Google guarde la clave. -->
           <input name="key" type="password" required autocomplete="current-password" class="field mt-1" />
-          <input type="text" name="username" value="papas" autocomplete="username" hidden />
+          <input type="text" name="username" value="organizacion" autocomplete="username" hidden />
         </label>
 
         <label class="mt-4 flex cursor-pointer items-center gap-2 text-left text-sm text-ink-soft">

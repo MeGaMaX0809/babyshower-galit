@@ -10,7 +10,7 @@ import { query } from '../ui/dom';
 import { AdminDashboard, type DashboardFormatters } from './dashboard-view';
 import { createLoginView } from './login-view';
 
-/** Composition root del panel de papás (/papas). */
+/** Composition root del panel de organización (/organizacion). */
 const bootstrap = async (): Promise<void> => {
   const root = query(document, '#app');
   const repository = createAdminRepository(appConfig);

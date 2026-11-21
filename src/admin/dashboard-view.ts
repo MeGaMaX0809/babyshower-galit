@@ -69,7 +69,7 @@ export class AdminDashboard {
       <div class="min-h-dvh">
         <header class="pt-safe sticky top-0 z-30 border-b border-berry-100/70 bg-white/80 backdrop-blur-md">
           <div class="px-safe mx-auto flex max-w-5xl items-center justify-between gap-2 py-3 sm:px-6">
-            <h1 class="font-display text-xl text-berry-500 sm:text-2xl">Panel de papás 🍓</h1>
+            <h1 class="font-display text-xl text-berry-500 sm:text-2xl">Reservas 🍓</h1>
             <div class="flex items-center gap-1 sm:gap-2">
               <button type="button" data-action="refresh" class="btn btn-ghost min-h-11 px-3 py-2 text-sm" aria-label="Actualizar">${icons.refresh('h-5 w-5')}<span class="hidden sm:inline">Actualizar</span></button>
               <button type="button" data-action="download" class="btn btn-ghost min-h-11 px-3 py-2 text-sm" aria-label="Descargar Excel">${icons.download('h-5 w-5')}<span class="hidden sm:inline">Excel</span></button>

@@ -1,5 +1,5 @@
 /**
- * Panel de papás: entrega quién reservó qué, sólo con la clave correcta.
+ * Panel de organización: entrega quién reservó qué, sólo con la clave correcta.
  *
  * La clave NO está en el código: se guarda en
  * ⚙️ Configuración del proyecto → Propiedades del script → ADMIN_KEY.
@@ -14,7 +14,7 @@ var AdminService = {
   report: function (key) {
     this.authorize_(String(key || ''));
     return {
-      gifts: GiftService.listFresh(), // sin caché: los papás ven el estado exacto
+      gifts: GiftService.listFresh(), // sin caché: quien organiza ve el estado exacto
       reservations: SheetRepository.getActiveReservations(),
       generatedAt: new Date().toISOString(),
     };
