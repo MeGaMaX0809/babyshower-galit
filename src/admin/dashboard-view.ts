@@ -31,8 +31,8 @@ interface DashboardDeps {
 
 const STATUS_LABELS: Record<StatusFilter, string> = {
   all: 'Todos',
-  reserved: 'Con reservas',
-  available: 'Con cupos libres',
+  reserved: 'Reservados',
+  available: 'Disponibles',
 };
 
 const stat = (value: string | number, label: string, hint = '') => html`
@@ -80,12 +80,14 @@ export class AdminDashboard {
         <main class="px-safe pb-safe mx-auto max-w-5xl py-6 sm:px-6">
           <p data-notice class="mb-4 hidden rounded-2xl bg-berry-100 px-4 py-3 text-sm font-semibold text-berry-700" role="alert"></p>
           <section data-stats class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Resumen"></section>
-          <section class="mt-6 space-y-3">
-            <label class="relative block">
+          <section class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <label class="relative block flex-1">
               <span class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink-soft">${icons.search('h-5 w-5')}</span>
               <input data-search type="search" placeholder="Buscar invitado, correo o regalo" class="field pl-12" autocomplete="off" />
             </label>
-            <div data-chips class="flex flex-wrap gap-2"></div>
+            <!-- Selector segmentado: tres partes iguales, mismo ancho que el buscador en celular. -->
+            <div data-chips role="group" aria-label="Filtrar por estado"
+              class="grid grid-cols-3 gap-1 rounded-full bg-white p-1 ring-2 ring-berry-200 sm:w-96 sm:shrink-0"></div>
           </section>
           <section data-list class="mt-6 grid gap-4 md:grid-cols-2" aria-live="polite"></section>
           <p data-updated class="mt-8 text-center text-xs text-ink-soft"></p>
@@ -163,7 +165,8 @@ export class AdminDashboard {
   private renderList(): void {
     query(this.element, '[data-chips]').innerHTML = html`${(Object.keys(STATUS_LABELS) as StatusFilter[]).map(
       (status) =>
-        html`<button type="button" class="chip" data-status="${status}" aria-pressed="${this.filter.status === status}">${STATUS_LABELS[status]}</button>`,
+        html`<button type="button" data-status="${status}" aria-pressed="${this.filter.status === status}"
+          class="min-h-11 cursor-pointer rounded-full px-2 text-sm font-semibold text-berry-600 transition hover:bg-berry-50 aria-pressed:bg-berry-500 aria-pressed:text-white">${STATUS_LABELS[status]}</button>`,
     )}`.value;
 
     const groups = filterGroups(groupByGift(this.report), this.filter);
