@@ -32,7 +32,7 @@ var SheetRepository = {
           price: r.precio === '' || r.precio === null ? null : Number(r.precio),
           imageUrl: String(r.imagen_url || '').trim(),
           storeUrl: String(r.enlace_tienda || '').trim(),
-          quantityTotal: SheetRepository.parseQuantity_(r.cantidad),
+          quantityTotal: SheetRepository.quantityFor_(r),
           active: !(r.activo === false || String(r.activo).toLowerCase() === 'no' || String(r.activo).toUpperCase() === 'FALSE'),
           order: Number(r.orden) || 0,
         };
@@ -40,14 +40,39 @@ var SheetRepository = {
   },
 
   /**
-   * Columna "cantidad": un número (1 = único, >1 = con tope) o la palabra "libre"
-   * (también "sin limite" / "ilimitado") para cantidad sin límite → null.
+   * Tipo de regalo según la hoja (devuelve el tope de unidades, o null = sin límite):
+   *
+   * - Con columna "libre" (casilla de verificación):
+   *     marcada (1) → sin límite: cada invitado reserva las unidades que quiera (pañales, toallitas).
+   *     sin marcar (0) → regalo único: una sola reserva y se bloquea (coche, bañera).
+   *   En este modo la columna "cantidad" se ignora (puede borrarse).
+   *
+   * - Sin columna "libre" (hojas antiguas): se usa "cantidad" como antes
+   *   (número o la palabra "libre"), para que nada se rompa durante el cambio.
    */
-  parseQuantity_: function (value) {
-    var text = String(value === null || value === undefined ? '' : value)
+  quantityFor_: function (row) {
+    if (Object.prototype.hasOwnProperty.call(row, 'libre')) {
+      return this.isChecked_(row.libre) ? null : 1;
+    }
+    return this.isFreeText_(row.cantidad) ? null : Math.max(1, parseInt(row.cantidad, 10) || 1);
+  },
+
+  /** Casilla marcada o texto equivalente: TRUE, 1, si, sí, x, verdadero, libre. */
+  isChecked_: function (value) {
+    if (value === true || value === 1) return true;
+    var text = this.normalize_(value);
+    return ['true', '1', 'si', 'x', 'verdadero', 'libre'].indexOf(text) !== -1;
+  },
+
+  isFreeText_: function (value) {
+    var text = this.normalize_(value);
+    return text === 'libre' || text === 'sin limite' || text === 'ilimitado';
+  },
+
+  /** Minúsculas, sin espacios extremos ni tildes. */
+  normalize_: function (value) {
+    return String(value === null || value === undefined ? '' : value)
       .trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    if (text === 'libre' || text === 'sin limite' || text === 'ilimitado') return null;
-    return Math.max(1, parseInt(text, 10) || 1);
   },
 
   /** Suma de unidades reservadas (sólo reservas activas) por id de regalo. */
