@@ -17,6 +17,11 @@ var GiftService = {
     return gifts;
   },
 
+  /** Catálogo leído directamente de la hoja, sin caché. */
+  listFresh: function () {
+    return this.computeCatalog_();
+  },
+
   findById: function (id) {
     var gifts = this.computeCatalog_();
     for (var i = 0; i < gifts.length; i++) if (gifts[i].id === id) return gifts[i];

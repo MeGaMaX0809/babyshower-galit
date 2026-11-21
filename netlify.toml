@@ -18,6 +18,13 @@
     Content-Type = "text/calendar; charset=utf-8"
     Content-Disposition = "inline; filename=\"evento.ics\""
 
+# Panel de papás: fuera de buscadores y sin caché del navegador.
+[[headers]]
+  for = "/papas/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
 [[headers]]
   for = "/*"
   [headers.values]

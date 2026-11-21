@@ -9,6 +9,7 @@ export interface AppConfig {
   readonly dataSource: DataSource;
   readonly requestTimeoutMs: number;
   readonly cacheKey: string;
+  readonly adminSessionKey: string;
   readonly refreshIntervalMs: number;
 }
 
@@ -19,6 +20,7 @@ export const appConfig: AppConfig = {
   dataSource: apiUrl ? 'apps-script' : 'mock',
   requestTimeoutMs: 15_000,
   cacheKey: 'baby-shower:gifts:v1',
+  adminSessionKey: 'baby-shower:admin-key',
   /** Refresca la lista cada cierto tiempo para reflejar reservas de otros invitados. */
   refreshIntervalMs: 60_000,
 };

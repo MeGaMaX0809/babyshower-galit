@@ -5,10 +5,7 @@ import {
   type IllustrationKind,
   type IllustrationRule,
 } from '../../config/illustrations.config';
-
-/** Minúsculas y sin tildes/diéresis/ñ, para comparar texto escrito de cualquier forma. */
-export const normalizeText = (value: string): string =>
-  value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+import { normalizeText } from '../../domain/text';
 
 interface Describable {
   readonly name: string;

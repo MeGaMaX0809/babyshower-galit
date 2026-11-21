@@ -6,6 +6,8 @@ export type ErrorCode =
   | 'INSUFFICIENT_QUANTITY'
   | 'NETWORK'
   | 'TIMEOUT'
+  | 'UNAUTHORIZED'
+  | 'LOCKED'
   | 'SERVER';
 
 export class AppError extends Error {
@@ -25,6 +27,8 @@ const friendlyMessages: Record<ErrorCode, string> = {
   INSUFFICIENT_QUANTITY: 'Ya no quedan tantas unidades disponibles. Ajusta la cantidad.',
   NETWORK: 'No pudimos conectarnos. Revisa tu conexión e inténtalo nuevamente.',
   TIMEOUT: 'El servidor está tardando en responder. Inténtalo en unos segundos.',
+  UNAUTHORIZED: 'La clave no es correcta.',
+  LOCKED: 'Hubo demasiados intentos. Espera 15 minutos e inténtalo de nuevo.',
   SERVER: 'Ocurrió un problema inesperado. Inténtalo nuevamente en unos minutos.',
 };
 

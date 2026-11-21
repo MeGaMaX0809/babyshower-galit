@@ -4,6 +4,7 @@
  *
  * GET  ?action=gifts                       -> lista pública de regalos (sin datos de invitados)
  * POST {action:'reserve', payload:{...}}   -> crea una reserva
+ * POST {action:'admin-report', key:'...'}  -> panel de papás (requiere clave)
  */
 function doGet(e) {
   return Http.handle(function () {
@@ -18,6 +19,7 @@ function doPost(e) {
   return Http.handle(function () {
     var body = Http.parseBody(e);
     if (body.action === 'reserve') return ReservationService.reserve(body.payload || {});
+    if (body.action === 'admin-report') return AdminService.report(body.key);
     throw new ApiError('NOT_FOUND', 'Acción desconocida: ' + body.action);
   });
 }
