@@ -44,7 +44,8 @@ npm run build      # genera dist/
 | `descripcion` | Liviano y plegable | Opcional |
 | `categoria` | Paseo | Genera los filtros automáticamente |
 | `precio` | 189990 | Opcional. **No se muestra** en la página (sólo referencia interna) |
-| `cantidad` | 1 / 6 / libre | `1` = regalo único · `6` = hasta 6 unidades · **`libre`** = sin límite (cada invitado elige cuántas, máx. 99 por reserva) |
+| **`libre`** | ☐ / ☑ | **Casilla de verificación** (Insertar → Casilla de verificación). ☐ sin marcar = **regalo único** (coche, bañera): una reserva y se bloquea. ☑ marcada = **sin límite** (pañales, toallitas): cada invitado reserva las unidades que quiera (máx. 99 por reserva) y nunca se bloquea. |
+| `cantidad` | — | Ya no se usa cuando existe la columna `libre` (puede borrarse). Sólo se lee en hojas antiguas sin `libre`. |
 | `imagen_url` | https://… | Opcional (si falta se muestra un ícono) |
 | `enlace_tienda` | https://… | Opcional |
 | `activo` | si / no | `no` oculta el regalo |

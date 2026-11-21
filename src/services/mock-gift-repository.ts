@@ -9,10 +9,10 @@ const SAMPLE_GIFTS: Gift[] = [
   { id: 'panales-rn', name: 'Pañales recién nacido', description: 'Paquete talla RN / P.', category: 'Higiene', imageUrl: '', storeUrl: '', quantityTotal: null, quantityReserved: 2 },
   { id: 'toallitas', name: 'Toallitas húmedas', description: 'Sin perfume, pack de 3.', category: 'Higiene', imageUrl: '', storeUrl: '', quantityTotal: null, quantityReserved: 0 },
   { id: 'tina', name: 'Tina de baño', description: 'Con reductor para recién nacido.', category: 'Higiene', imageUrl: '', storeUrl: '', quantityTotal: 1, quantityReserved: 0 },
-  { id: 'bodys', name: 'Set de bodys 0-3 meses', description: 'Algodón, tonos pastel.', category: 'Ropa', imageUrl: '', storeUrl: '', quantityTotal: 4, quantityReserved: 4 },
+  { id: 'bodys', name: 'Set de bodys 0-3 meses', description: 'Algodón, tonos pastel.', category: 'Ropa', imageUrl: '', storeUrl: '', quantityTotal: 1, quantityReserved: 1 },
   { id: 'mamaderas', name: 'Set de mamaderas', description: 'Anticólicos, 3 tamaños.', category: 'Alimentación', imageUrl: '', storeUrl: '', quantityTotal: 1, quantityReserved: 0 },
   { id: 'monitor', name: 'Monitor de bebé', description: 'Con cámara y visión nocturna.', category: 'Dormir', imageUrl: '', storeUrl: '', quantityTotal: 1, quantityReserved: 0 },
-  { id: 'mantita', name: 'Mantita de apego', description: 'Suave y con forma de frutilla.', category: 'Dormir', imageUrl: '', storeUrl: '', quantityTotal: 2, quantityReserved: 1 },
+  { id: 'mantita', name: 'Mantita de apego', description: 'Suave y con forma de frutilla.', category: 'Dormir', imageUrl: '', storeUrl: '', quantityTotal: 1, quantityReserved: 0 },
   { id: 'gimnasio', name: 'Gimnasio de actividades', description: 'Alfombra con juguetes colgantes.', category: 'Juguetes', imageUrl: '', storeUrl: '', quantityTotal: 1, quantityReserved: 0 },
 ];
 
