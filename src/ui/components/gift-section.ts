@@ -1,4 +1,4 @@
-import {
+﻿import {
   applyFilter,
   categoriesOf,
   remainingOf,
@@ -7,14 +7,14 @@ import {
   type GiftFilter,
 } from '../../domain/gift';
 import { html, query, toElement } from '../dom';
-import type { Formatters } from '../format';
 import { icons } from '../icons';
 import type { AppState, AppStore } from '../state';
 import { giftCard } from './gift-card';
 
 interface GiftSectionDeps {
   readonly store: AppStore;
-  readonly format: Formatters;
+  /** Animación de entrada de las tarjetas nuevas (opcional). */
+  readonly revealCards?: (cards: HTMLElement[]) => void;
   readonly onReserve: (gift: Gift) => void;
   readonly onRetry: () => void;
 }
@@ -48,8 +48,8 @@ export class GiftSection {
   constructor(private readonly deps: GiftSectionDeps) {
     this.element = toElement(html`
       <section id="regalos" class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <h2 class="section-title">Lista de regalos</h2>
-        <p class="mx-auto mt-3 max-w-2xl text-center text-ink-soft">
+        <h2 data-reveal class="section-title">Lista de regalos</h2>
+        <p data-reveal class="mx-auto mt-3 max-w-2xl text-center text-ink-soft">
           Elige un regalo y resérvalo con tu nombre para que nadie más lo repita.
           Tu presencia es nuestro mejor regalo 💝
         </p>
@@ -121,8 +121,9 @@ export class GiftSection {
 
     const visible = sortByAvailability(applyFilter(gifts, state.filter));
     this.grid.innerHTML = visible.length
-      ? html`${visible.map((g) => giftCard(g, this.deps.format))}`.value
+      ? html`${visible.map((g) => giftCard(g))}`.value
       : html`<p class="col-span-full py-10 text-center text-ink-soft">No hay regalos en esta categoría 🌸</p>`.value;
+    this.deps.revealCards?.([...this.grid.querySelectorAll<HTMLElement>('[data-card]')]);
   }
 
   private renderNotice(state: AppState): void {

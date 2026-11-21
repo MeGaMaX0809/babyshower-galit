@@ -14,6 +14,7 @@ import { createHero } from './ui/components/hero';
 import { ReservationDialog } from './ui/components/reservation-dialog';
 import { query } from './ui/dom';
 import { createFormatters } from './ui/format';
+import { createCardRevealer, setupHeroScrollFade, setupScrollReveal } from './ui/motion';
 import { createAppStore } from './ui/state';
 import { loadDecorativeScene } from './three/load-scene';
 
@@ -46,21 +47,30 @@ const bootstrap = (): void => {
 
   const giftSection = new GiftSection({
     store,
-    format,
     onReserve: (gift) => dialog.open(gift),
     onRetry: () => void loadCatalog(),
+    revealCards: createCardRevealer(),
   });
 
   const main = document.createElement('main');
   main.append(createHero(eventConfig, format), createEventDetails(eventConfig, format), giftSection.element);
   root.append(createHeader(eventConfig), main, createFooter(eventConfig, appConfig.dataSource === 'mock'), dialog.element);
 
+  setupScrollReveal(main);
+  setupHeroScrollFade(main);
   void loadCatalog();
 
   // Refresco periódico sólo con la pestaña visible, para ver reservas de otros invitados.
-  window.setInterval(() => {
+  const refreshIfIdle = () => {
     if (!document.hidden && !dialog.element.open) void loadCatalog();
-  }, appConfig.refreshIntervalMs);
+  };
+  window.setInterval(refreshIfIdle, appConfig.refreshIntervalMs);
+
+  // iPhone suspende las pestañas en segundo plano: al volver, se actualiza la lista si quedó antigua.
+  document.addEventListener('visibilitychange', () => {
+    const savedAt = store.get().catalog?.savedAt ?? 0;
+    if (Date.now() - savedAt > appConfig.refreshIntervalMs) refreshIfIdle();
+  });
 
   loadDecorativeScene(document.querySelector<HTMLCanvasElement>('#scene'));
 };

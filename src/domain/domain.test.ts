@@ -7,7 +7,6 @@ const gift = (overrides: Partial<Gift> = {}): Gift => ({
   name: 'Regalo',
   description: '',
   category: 'Ropa',
-  price: null,
   imageUrl: '',
   storeUrl: '',
   quantityTotal: 1,

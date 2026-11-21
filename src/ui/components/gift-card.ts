@@ -1,14 +1,18 @@
-import { categoryEmoji, defaultGiftEmoji } from '../../config/app.config';
 import { isMultiple, progressOf, remainingOf, statusOf, type Gift } from '../../domain/gift';
 import { html, safeUrl, type SafeHtml } from '../dom';
-import type { Formatters } from '../format';
 import { icons } from '../icons';
+import { illustration } from '../illustrations/art';
+import { resolveIllustration } from '../illustrations/resolve';
 
+/** Foto propia (columna imagen_url) o, si no hay, una ilustración del tema. */
 const giftImage = (gift: Gift): SafeHtml => {
   const src = gift.imageUrl ? safeUrl(gift.imageUrl) : '';
   return src
     ? html`<img src="${src}" alt="${gift.name}" loading="lazy" class="h-full w-full object-contain p-4 transition duration-500 group-hover:scale-105" />`
-    : html`<span class="text-7xl transition duration-500 group-hover:scale-110 group-hover:rotate-6" aria-hidden="true">${categoryEmoji[gift.category] ?? defaultGiftEmoji}</span>`;
+    : html`<span class="relative grid place-items-center">
+        <span class="absolute h-32 w-32 rounded-full bg-white/70" aria-hidden="true"></span>
+        ${illustration(resolveIllustration(gift), 'relative h-28 w-28 drop-shadow-sm transition duration-500 group-hover:-rotate-3 group-hover:scale-105')}
+      </span>`;
 };
 
 const statusBadge = (gift: Gift): SafeHtml => {
@@ -37,12 +41,12 @@ const progress = (gift: Gift): SafeHtml => {
   `;
 };
 
-export const giftCard = (gift: Gift, format: Formatters): SafeHtml => {
+export const giftCard = (gift: Gift): SafeHtml => {
   const reserved = statusOf(gift) === 'reserved';
   const storeUrl = gift.storeUrl ? safeUrl(gift.storeUrl) : '';
 
   return html`
-    <article class="card group flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)] ${reserved ? 'opacity-70 saturate-50' : ''}">
+    <article data-card="${gift.id}" class="card group flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)] ${reserved ? 'opacity-70 saturate-50' : ''}">
       <div class="relative grid aspect-[4/3] place-items-center bg-gradient-to-br from-berry-50 via-white to-leaf-100">
         ${giftImage(gift)}
         <div class="absolute top-3 left-3"><span class="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-leaf-700">${gift.category}</span></div>
@@ -51,12 +55,9 @@ export const giftCard = (gift: Gift, format: Formatters): SafeHtml => {
       <div class="flex flex-1 flex-col p-5">
         <h3 class="text-lg leading-snug font-bold text-ink">${gift.name}</h3>
         ${gift.description ? html`<p class="mt-1 text-sm text-ink-soft">${gift.description}</p>` : ''}
-        <div class="mt-3 flex items-center justify-between gap-2">
-          <span class="text-lg font-bold text-berry-600">${format.price(gift.price)}</span>
-          ${storeUrl
-            ? html`<a href="${storeUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm font-semibold text-leaf-700 hover:underline">Ver en tienda ${icons.external('h-4 w-4')}</a>`
-            : ''}
-        </div>
+        ${storeUrl
+          ? html`<a href="${storeUrl}" target="_blank" rel="noopener" class="mt-3 inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold text-leaf-700 hover:underline">Ver referencia ${icons.external('h-4 w-4')}</a>`
+          : ''}
         ${progress(gift)}
         <div class="mt-auto pt-5">
           <button type="button" data-reserve="${gift.id}" class="btn btn-primary w-full" ${reserved ? 'disabled' : ''}>
