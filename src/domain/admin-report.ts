@@ -1,4 +1,4 @@
-import { remainingOf, type Gift } from './gift';
+import { isUnlimited, remainingOf, type Gift } from './gift';
 import { normalizeText } from './text';
 
 /** Reserva con los datos del invitado. Sólo existe en el panel de organización. */
@@ -26,10 +26,10 @@ export interface GiftWithReservations {
 
 export interface ReportSummary {
   readonly giftsTotal: number;
+  readonly giftsWithLimit: number;
   readonly giftsComplete: number;
   readonly giftsWithoutReservations: number;
   readonly unitsReserved: number;
-  readonly unitsTotal: number;
   readonly guests: number;
 }
 
@@ -47,10 +47,11 @@ export const summarize = (report: AdminReport): ReportSummary => {
   const reservedIds = new Set(report.reservations.map((r) => r.giftId));
   return {
     giftsTotal: report.gifts.length,
+    // Los regalos de cantidad libre nunca se "completan": sólo cuentan los que tienen tope.
+    giftsWithLimit: report.gifts.filter((g) => !isUnlimited(g)).length,
     giftsComplete: report.gifts.filter((g) => remainingOf(g) === 0).length,
     giftsWithoutReservations: report.gifts.filter((g) => !reservedIds.has(g.id)).length,
     unitsReserved: report.gifts.reduce((sum, g) => sum + g.quantityReserved, 0),
-    unitsTotal: report.gifts.reduce((sum, g) => sum + g.quantityTotal, 0),
     guests: guests.size,
   };
 };

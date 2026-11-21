@@ -17,9 +17,12 @@ var ReservationService = {
       gift = GiftService.findById(input.giftId);
       if (!gift) throw new ApiError('NOT_FOUND', 'Regalo no encontrado');
 
-      var remaining = gift.quantityTotal - gift.quantityReserved;
-      if (remaining <= 0) throw new ApiError('NOT_AVAILABLE', 'El regalo ya fue reservado');
-      if (input.quantity > remaining) throw new ApiError('INSUFFICIENT_QUANTITY', 'Quedan ' + remaining + ' unidades');
+      // Cantidad libre (quantityTotal null): no hay tope, cualquiera puede aportar.
+      if (gift.quantityTotal !== null) {
+        var remaining = gift.quantityTotal - gift.quantityReserved;
+        if (remaining <= 0) throw new ApiError('NOT_AVAILABLE', 'El regalo ya fue reservado');
+        if (input.quantity > remaining) throw new ApiError('INSUFFICIENT_QUANTITY', 'Quedan ' + remaining + ' unidades');
+      }
 
       reservation = {
         fecha: new Date(),
@@ -54,6 +57,8 @@ var ReservationService = {
 };
 
 var ReservationValidator = {
+  /** Mismo tope que el frontend (MAX_UNITS_PER_RESERVATION en src/domain/gift.ts). */
+  MAX_UNITS_PER_RESERVATION: 99,
   NAME_PATTERN: /^[A-Za-zÀ-ÖØ-öø-ÿĀ-žÑñ][A-Za-zÀ-ÖØ-öø-ÿĀ-žÑñ' .\-]*$/,
   EMAIL_PATTERN: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
 
@@ -80,6 +85,8 @@ var ReservationValidator = {
     checkName(input.firstName, 'nombre');
     checkName(input.lastName, 'apellido');
     if (input.email && !this.EMAIL_PATTERN.test(input.email)) throw new ApiError('VALIDATION', 'Correo inválido');
-    if (input.quantity < 1) throw new ApiError('VALIDATION', 'Cantidad inválida');
+    if (input.quantity < 1 || input.quantity > this.MAX_UNITS_PER_RESERVATION) {
+      throw new ApiError('VALIDATION', 'Cantidad inválida');
+    }
   },
 };

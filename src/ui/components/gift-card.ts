@@ -1,4 +1,4 @@
-import { isMultiple, progressOf, remainingOf, statusOf, type Gift } from '../../domain/gift';
+import { isMultiple, isUnlimited, progressOf, remainingOf, statusOf, type Gift } from '../../domain/gift';
 import { html, safeUrl, type SafeHtml } from '../dom';
 import { icons } from '../icons';
 import { illustration } from '../illustrations/art';
@@ -21,6 +21,8 @@ const statusBadge = (gift: Gift): SafeHtml => {
       return html`<span class="rounded-full bg-leaf-500 px-3 py-1 text-xs font-bold text-white">${icons.check('inline h-3.5 w-3.5')} Reservado</span>`;
     case 'partial':
       return html`<span class="rounded-full bg-honey px-3 py-1 text-xs font-bold text-ink">Quedan ${remainingOf(gift)}</span>`;
+    case 'open':
+      return html`<span class="rounded-full bg-leaf-100 px-3 py-1 text-xs font-bold text-leaf-700">Cantidad libre</span>`;
     case 'available':
       return html``;
   }
@@ -28,6 +30,15 @@ const statusBadge = (gift: Gift): SafeHtml => {
 
 const progress = (gift: Gift): SafeHtml => {
   if (!isMultiple(gift)) return html``;
+  // Cantidad libre: no hay barra (no existe un "100%"), sólo cuántas unidades van.
+  if (isUnlimited(gift)) {
+    return html`
+      <p class="mt-3 rounded-2xl bg-leaf-100/70 px-3 py-2 text-xs font-semibold text-leaf-700">
+        ${gift.quantityReserved > 0
+          ? `${gift.quantityReserved} ${gift.quantityReserved === 1 ? 'unidad reservada' : 'unidades reservadas'} · ¡puedes sumar más!`
+          : 'Puedes reservar las unidades que quieras'}
+      </p>`;
+  }
   const percent = Math.round(progressOf(gift) * 100);
   return html`
     <div class="mt-3">

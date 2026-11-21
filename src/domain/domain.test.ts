@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { applyFilter, remainingOf, sortByAvailability, statusOf, type Gift } from './gift';
+import {
+  applyFilter,
+  isMultiple,
+  MAX_UNITS_PER_RESERVATION,
+  maxPerReservation,
+  remainingOf,
+  sortByAvailability,
+  statusOf,
+  type Gift,
+} from './gift';
 import { normalizeReservation, validateReservation } from './reservation';
 
 const gift = (overrides: Partial<Gift> = {}): Gift => ({
@@ -24,6 +33,20 @@ describe('gift', () => {
 
   it('nunca devuelve restantes negativos', () => {
     expect(remainingOf(gift({ quantityReserved: 3 }))).toBe(0);
+  });
+
+  it('cantidad libre: nunca se agota y se puede reservar hasta el tope por reserva', () => {
+    const libre = gift({ quantityTotal: null, quantityReserved: 250 });
+    expect(statusOf(libre)).toBe('open');
+    expect(isMultiple(libre)).toBe(true);
+    expect(remainingOf(libre)).toBe(Number.POSITIVE_INFINITY);
+    expect(maxPerReservation(libre)).toBe(MAX_UNITS_PER_RESERVATION);
+    expect(applyFilter([libre], { category: null, onlyAvailable: true })).toHaveLength(1);
+
+    const ok = normalizeReservation({ giftId: 'g1', quantity: 40, firstName: 'Ana', lastName: 'Soto', email: null });
+    expect(validateReservation(ok, libre)).toEqual({});
+    const demasiado = { ...ok, quantity: MAX_UNITS_PER_RESERVATION + 1 };
+    expect(validateReservation(demasiado, libre).quantity).toMatch(/hasta/);
   });
 
   it('filtra por categoría y disponibilidad', () => {

@@ -1,5 +1,5 @@
 import { AppError, toFriendlyMessage } from '../../domain/errors';
-import { isMultiple, remainingOf, type Gift } from '../../domain/gift';
+import { isMultiple, isUnlimited, maxPerReservation, remainingOf, type Gift } from '../../domain/gift';
 import {
   hasErrors,
   NAME_MAX_LENGTH,
@@ -102,8 +102,9 @@ export class ReservationDialog {
         ${multiple
           ? html`
               <label class="mt-4 block">
-                <span class="text-sm font-semibold">¿Cuántas unidades? <span class="font-normal text-ink-soft">(quedan ${remaining})</span></span>
-                <input name="quantity" type="number" min="1" max="${remaining}" value="1" inputmode="numeric" class="field mt-1" />
+                <span class="text-sm font-semibold">¿Cuántas unidades?
+                  <span class="font-normal text-ink-soft">${isUnlimited(gift) ? '(las que quieras)' : `(quedan ${remaining})`}</span></span>
+                <input name="quantity" type="number" min="1" max="${maxPerReservation(gift)}" value="1" inputmode="numeric" class="field mt-1" />
                 ${fieldError('quantity')}
               </label>`
           : html`<input name="quantity" type="hidden" value="1" />${fieldError('quantity')}`}
