@@ -26,7 +26,7 @@ var CONFIG = {
 
   MAIL: {
     SENDER_NAME: 'Baby Shower de Galit',
-    /** Correo de los papás para recibir aviso de cada reserva ('' para desactivar). */
+    /** Correo de quien organiza para recibir aviso de cada reserva ('' para desactivar). */
     NOTIFY_OWNER_EMAIL: '',
   },
 };

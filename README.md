@@ -26,7 +26,7 @@ npm run build      # genera dist/
 2. Menú **Extensiones → Apps Script**.
 3. Crea un archivo por cada archivo de la carpeta `apps-script/` (`Config.gs`, `Main.gs`, `SheetRepository.gs`, `GiftService.gs`, `ReservationService.gs`, `MailService.gs`, `Setup.gs`) y pega su contenido.
 4. En **Configuración del proyecto (⚙️)** activa *"Mostrar el archivo de manifiesto appsscript.json"* y reemplázalo con el de `apps-script/appsscript.json`.
-5. Edita `Config.gs` (correo de los papás en `NOTIFY_OWNER_EMAIL`, y `SITE_URL` cuando tengas la URL pública).
+5. Edita `Config.gs` (correo de quien organiza en `NOTIFY_OWNER_EMAIL`, y `SITE_URL` cuando tengas la URL pública).
 6. Selecciona la función **`setup`** y presiona ▶ **Ejecutar**. Acepta los permisos (Google advertirá que la app no está verificada: *Configuración avanzada → Ir a…*). Se crean las hojas **Regalos** y **Reservas**.
 7. **Implementar → Nueva implementación → Tipo: Aplicación web**
    - Ejecutar como: **Yo**
@@ -43,7 +43,7 @@ npm run build      # genera dist/
 | `nombre` | Coche de paseo | |
 | `descripcion` | Liviano y plegable | Opcional |
 | `categoria` | Paseo | Genera los filtros automáticamente |
-| `precio` | 189990 | Opcional. **No se muestra** en la página (sólo referencia para los papás) |
+| `precio` | 189990 | Opcional. **No se muestra** en la página (sólo referencia interna) |
 | `cantidad` | 1 | `1` = regalo único · `>1` = varias unidades |
 | `imagen_url` | https://… | Opcional (si falta se muestra un ícono) |
 | `enlace_tienda` | https://… | Opcional |
@@ -54,14 +54,19 @@ npm run build      # genera dist/
 
 Ahí verás fecha, regalo, cantidad, nombre, apellido y correo. Para liberar un regalo cambia `estado` a **cancelada** (lista desplegable). Los invitados **nunca** ven quién reservó qué.
 
-### Panel de papás (`/papas`)
+### Panel de organización (`/organizacion`)
 
-Página privada con quién reservó cada regalo, búsqueda, filtros y descarga a Excel: `https://TU-SITIO.netlify.app/papas`.
+Página privada con quién reservó cada regalo, búsqueda, filtros y descarga a Excel: `https://TU-SITIO.netlify.app/organizacion`.
+No está enlazada desde ninguna parte de la página pública: quien organiza la guarda en favoritos.
+
+> Los papás no deben ver las reservas (es sorpresa). Ojo: la hoja de cálculo, el proyecto de Apps Script
+> (incluida la propiedad `ADMIN_KEY`), el correo de `NOTIFY_OWNER_EMAIL` y la carpeta **Enviados** del Gmail
+> dueño del script también muestran las reservas. Todo eso debe estar en manos de quien organiza.
 
 1. En Apps Script agrega el archivo `AdminService` (contenido de `apps-script/AdminService.gs`) y actualiza `Main`, `GiftService` y `SheetRepository`.
 2. **⚙️ Configuración del proyecto → Propiedades del script → Agregar propiedad**: nombre `ADMIN_KEY`, valor = una clave de al menos 6 caracteres (mejor 10+, sin datos obvios).
 3. **Implementar → Gestionar implementaciones → ✏️ → Nueva versión**.
-4. Comparte la clave con los papás por un canal privado. Para cambiarla, edita la propiedad (no requiere nueva versión).
+4. Comparte la clave sólo con quien organiza, por un canal privado. Para cambiarla, edita la propiedad (no requiere nueva versión).
 
 Seguridad: la clave vive sólo en Apps Script; tras 8 intentos fallidos el panel se bloquea 15 minutos. Para probar sin datos reales: `npm run dev:demo` (clave `demo123`).
 

@@ -29,7 +29,7 @@ var MailService = {
         htmlBody: MailTemplates.ownerNotification(input, gift),
       });
     } catch (err) {
-      console.warn('No se pudo notificar a los papás: ' + err);
+      console.warn('No se pudo notificar a la organización: ' + err);
     }
   },
 };

@@ -32,10 +32,10 @@ export default defineConfig({
     // El chunk de three (~130 kB gzip) se carga de forma diferida, no bloquea la página.
     chunkSizeWarningLimit: 600,
     rollupOptions: {
-      // Dos páginas: la lista pública (/) y el panel privado de papás (/papas/).
+      // Dos páginas: la lista pública (/) y el panel privado de organización (/organizacion/).
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
-        papas: fileURLToPath(new URL('./papas/index.html', import.meta.url)),
+        organizacion: fileURLToPath(new URL('./organizacion/index.html', import.meta.url)),
       },
       output: {
         // Three.js va en su propio chunk: se descarga sólo si el dispositivo lo soporta.

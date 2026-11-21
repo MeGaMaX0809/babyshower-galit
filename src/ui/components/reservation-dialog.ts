@@ -111,7 +111,7 @@ export class ReservationDialog {
         <p data-form-error class="mt-4 hidden rounded-2xl bg-berry-100 px-4 py-3 text-sm font-semibold text-berry-700" role="alert"></p>
 
         <button type="submit" class="btn btn-primary mt-6 w-full text-lg">${icons.gift('h-5 w-5')} Confirmar reserva</button>
-        <p class="mt-3 text-center text-xs text-ink-soft">Sólo los papás verán tu nombre. 🔒</p>
+        <p class="mt-3 text-center text-xs text-ink-soft">Tu reserva es privada: sólo la ve quien organiza. 🔒</p>
       </form>
     `.value;
 

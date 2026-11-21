@@ -3,7 +3,7 @@ import { AppError } from '../domain/errors';
 import type { AppsScriptClient } from './apps-script-client';
 import { MockGiftRepository } from './mock-gift-repository';
 
-/** Puerto de datos del panel de papás. La clave viaja en cada petición; el servidor la valida. */
+/** Puerto de datos del panel de organización. La clave viaja en cada petición; el servidor la valida. */
 export interface AdminRepository {
   getReport(key: string): Promise<AdminReport>;
 }

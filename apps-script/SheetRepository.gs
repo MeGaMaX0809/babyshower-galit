@@ -50,7 +50,7 @@ var SheetRepository = {
     return counts;
   },
 
-  /** Reservas activas con datos de los invitados (sólo para el panel de papás). */
+  /** Reservas activas con datos de los invitados (sólo para el panel de organización). */
   getActiveReservations: function () {
     return this.readObjects_(CONFIG.SHEETS.RESERVATIONS)
       .filter(function (r) { return String(r.estado || '').trim().toLowerCase() === CONFIG.RESERVATION_ACTIVE; })

@@ -1,5 +1,5 @@
 /**
- * Guarda la clave del panel en el navegador de los papás.
+ * Guarda la clave del panel en el navegador de quien organiza.
  * - Por defecto en sessionStorage: se borra al cerrar la pestaña.
  * - Con "recordar en este dispositivo": localStorage (sólo en su propio teléfono).
  * Nunca se guarda en el código ni en la URL.
