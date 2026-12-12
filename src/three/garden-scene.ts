@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { sideOffset, sizeFactor, visibleArea, wrap } from './layout';
 
 /** Parámetros visuales de la escena 3D (colores alineados con los tokens de Tailwind). */
 export const sceneTheme = {
@@ -10,11 +11,21 @@ export const sceneTheme = {
   heart: 0xff94b6,
   counts: { strawberries: 9, flowers: 9, hearts: 7 },
   maxPixelRatio: 1.5,
+  /** Cuánto suben los objetos al bajar la página (0 = nada, 1 = igual que el contenido). */
+  scrollParallax: 0.25,
 } as const;
+
+const CAMERA_Z = 14;
 
 interface Floater {
   object: THREE.Object3D;
-  baseY: number;
+  /** -1 izquierda, 1 derecha. */
+  side: number;
+  /** Azar de 0 a 1: qué tan cerca del borde va. */
+  spread: number;
+  /** Altura en proporción a la pantalla: -1 y 1 son los bordes. */
+  y: number;
+  scale: number;
   speed: number;
   phase: number;
   spin: THREE.Vector3;
@@ -95,27 +106,31 @@ export const startGardenScene = (canvas: HTMLCanvasElement, reducedMotion: boole
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-  camera.position.z = 14;
+  camera.position.z = CAMERA_Z;
 
   scene.add(new THREE.AmbientLight(0xffffff, 1.6));
   const sun = new THREE.DirectionalLight(0xffffff, 1.8);
   sun.position.set(4, 6, 8);
   scene.add(sun);
 
+  /** Un poco más allá del borde, para que entren y salgan sin aparecer de golpe. */
+  const EDGE = 1.25;
   const floaters: Floater[] = [];
   const spawn = (factory: () => THREE.Object3D, count: number, scale: number) => {
     for (let i = 0; i < count; i++) {
       const object = factory();
-      const s = scale * (0.7 + Math.random() * 0.6);
-      object.scale.multiplyScalar(s);
       // Se ubican hacia los costados para no competir con el contenido central.
       const side = i % 2 === 0 ? 1 : -1;
-      object.position.set(side * (4.5 + Math.random() * 6), (Math.random() - 0.5) * 14, -Math.random() * 8);
+      object.position.z = -Math.random() * 8;
       object.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
       scene.add(object);
       floaters.push({
         object,
-        baseY: object.position.y,
+        side,
+        spread: Math.random(),
+        // Repartidos de arriba a abajo, con algo de azar, para que no queden todos juntos.
+        y: ((i + Math.random()) / count) * 2 * EDGE - EDGE,
+        scale: scale * (0.7 + Math.random() * 0.6),
         speed: 0.3 + Math.random() * 0.4,
         phase: Math.random() * Math.PI * 2,
         spin: new THREE.Vector3(Math.random() * 0.3, 0.2 + Math.random() * 0.4, Math.random() * 0.2),
@@ -131,11 +146,27 @@ export const startGardenScene = (canvas: HTMLCanvasElement, reducedMotion: boole
     pointer.set(e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5);
   };
 
+  /** Ubica los objetos según el tamaño real de la pantalla y el scroll. */
+  const place = (time: number) => {
+    const size = sizeFactor(camera.aspect);
+    const scrolled = reducedMotion ? 0 : (window.scrollY / canvas.clientHeight) * 2 * sceneTheme.scrollParallax;
+    for (const f of floaters) {
+      const { halfWidth, halfHeight } = visibleArea(CAMERA_Z - f.object.position.z, camera.fov, camera.aspect);
+      f.object.scale.setScalar(f.scale * size);
+      f.object.position.x = f.side * sideOffset(f.spread, camera.aspect) * halfWidth;
+      f.object.position.y = wrap(f.y + scrolled, EDGE) * halfHeight + Math.sin(time * f.speed + f.phase) * 0.6 * size;
+    }
+  };
+
   const resize = () => {
-    const { innerWidth: w, innerHeight: h } = window;
+    // Se mide el lienzo y no la ventana: en celular, la ventana cambia de alto
+    // cada vez que se esconde la barra del navegador y el fondo daría saltos.
+    const { clientWidth: w, clientHeight: h } = canvas;
+    if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    place(0);
     // Cambiar el tamaño borra el lienzo: se redibuja, porque sin animación no hay otro cuadro.
     renderer.render(scene, camera);
   };
@@ -145,9 +176,8 @@ export const startGardenScene = (canvas: HTMLCanvasElement, reducedMotion: boole
   let frame = 0;
   const tick = () => {
     const dt = Math.min(clock.getDelta(), 0.05);
-    const t = clock.elapsedTime;
+    place(clock.elapsedTime);
     for (const f of floaters) {
-      f.object.position.y = f.baseY + Math.sin(t * f.speed + f.phase) * 0.6;
       f.object.rotation.x += f.spin.x * dt;
       f.object.rotation.y += f.spin.y * dt;
     }
