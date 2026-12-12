@@ -46,7 +46,7 @@ npm run build      # genera dist/
 | `precio` | 189990 | Opcional. **No se muestra** en la página (sólo referencia interna) |
 | **`libre`** | ☐ / ☑ | **Casilla de verificación** (Insertar → Casilla de verificación). ☐ sin marcar = **regalo único** (coche, bañera): una reserva y se bloquea. ☑ marcada = **sin límite** (pañales, toallitas): cada invitado reserva las unidades que quiera (máx. 99 por reserva) y nunca se bloquea. |
 | `cantidad` | — | Ya no se usa cuando existe la columna `libre` (puede borrarse). Sólo se lee en hojas antiguas sin `libre`. |
-| `imagen_url` | https://…/foto.jpg | Opcional. Enlace **directo a la foto**, no a la página del producto. Si falta o no carga, se muestra la ilustración |
+| `imagen_url` | https://…/foto.jpg | Opcional. Foto guardada en `public/gift_images` (se escribe `/gift_images/kit-aseo.jpeg`, con la extensión exacta) o enlace **directo a la foto**. Si falta o no carga, se muestra la ilustración |
 | `enlace_tienda` | https://… | Opcional. Página donde se compra: al tocar la imagen del regalo se abre en otra pestaña |
 | `activo` | si / no | `no` oculta el regalo |
 | `orden` | 1 | Orden de aparición |
