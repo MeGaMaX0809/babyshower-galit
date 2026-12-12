@@ -1,3 +1,5 @@
+import { isMotionReduced } from '../ui/motion-preference';
+
 /** Carga diferida de Three.js: no bloquea el render inicial ni la lista de regalos. */
 const supportsWebGL = (): boolean => {
   try {
@@ -10,7 +12,7 @@ const supportsWebGL = (): boolean => {
 
 export const loadDecorativeScene = (canvas: HTMLCanvasElement | null): void => {
   if (!canvas || !supportsWebGL()) return;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = isMotionReduced();
 
   const start = () =>
     import('./garden-scene')

@@ -7,11 +7,13 @@ import { AdminSession } from '../services/admin-session';
 import { MockAdminRepository } from '../services/admin-repository';
 import { createAdminRepository } from '../services/repository-factory';
 import { query } from '../ui/dom';
+import { applyMotionPreference } from '../ui/motion-preference';
 import { AdminDashboard, type DashboardFormatters } from './dashboard-view';
 import { createLoginView } from './login-view';
 
 /** Composition root del panel de organización (/organizacion). */
 const bootstrap = async (): Promise<void> => {
+  applyMotionPreference();
   const root = query(document, '#app');
   const repository = createAdminRepository(appConfig);
   const session = new AdminSession(appConfig.adminSessionKey);

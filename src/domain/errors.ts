@@ -6,6 +6,8 @@ export type ErrorCode =
   | 'INSUFFICIENT_QUANTITY'
   | 'NETWORK'
   | 'TIMEOUT'
+  /** Se envió la reserva pero no llegó respuesta: pudo quedar registrada. */
+  | 'UNCONFIRMED'
   | 'UNAUTHORIZED'
   | 'LOCKED'
   | 'SERVER';
@@ -27,6 +29,8 @@ const friendlyMessages: Record<ErrorCode, string> = {
   INSUFFICIENT_QUANTITY: 'Ya no quedan tantas unidades disponibles. Ajusta la cantidad.',
   NETWORK: 'No pudimos conectarnos. Revisa tu conexión e inténtalo nuevamente.',
   TIMEOUT: 'El servidor está tardando en responder. Inténtalo en unos segundos.',
+  UNCONFIRMED:
+    'No alcanzamos a confirmar tu reserva, pero puede que sí haya quedado registrada. Cierra esta ventana y revisa si el regalo ya aparece reservado antes de intentarlo de nuevo.',
   UNAUTHORIZED: 'La clave no es correcta.',
   LOCKED: 'Hubo demasiados intentos. Espera 15 minutos e inténtalo de nuevo.',
   SERVER: 'Ocurrió un problema inesperado. Inténtalo nuevamente en unos minutos.',

@@ -18,13 +18,10 @@ export const visibleArea = (distance: number, fovDegrees: number, aspect: number
 export const sizeFactor = (aspect: number): number => Math.min(1, Math.max(0.5, 0.35 + aspect * 0.4));
 
 /**
- * Distancia horizontal al centro (1 = borde) para un azar entre 0 y 1. En celular
- * el texto ocupa casi todo el ancho, así que los objetos van pegados a los bordes.
+ * Distancia horizontal al centro (1 = borde) para un azar entre 0 y 1. Los objetos
+ * van junto a los bordes: más adentro quedan detrás del título, que es del mismo color.
  */
-export const sideOffset = (random: number, aspect: number): number => {
-  const inner = aspect < 1 ? 0.85 : 0.6;
-  return inner + random * (1.04 - inner);
-};
+export const sideOffset = (random: number): number => 0.85 + random * 0.19;
 
 /** Mantiene un valor dentro de [-limit, limit]; lo que sale por un borde vuelve por el otro. */
 export const wrap = (value: number, limit: number): number => {

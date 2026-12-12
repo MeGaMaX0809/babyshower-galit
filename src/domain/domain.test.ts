@@ -70,6 +70,12 @@ describe('reservation', () => {
     expect(r.email).toBeNull();
   });
 
+  it('acepta el apóstrofo y las tildes de cualquier teclado', () => {
+    const r = normalizeReservation({ ...base, firstName: 'Jose\u0301', lastName: 'D’Angelo' });
+    expect(r).toMatchObject({ firstName: 'José', lastName: "D'Angelo" });
+    expect(validateReservation(r, gift())).toEqual({});
+  });
+
   it('acepta una reserva válida', () => {
     expect(validateReservation(normalizeReservation(base), gift())).toEqual({});
   });

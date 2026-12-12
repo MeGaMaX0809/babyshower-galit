@@ -23,7 +23,12 @@ export const NAME_MAX_LENGTH = 60;
 const NAME_PATTERN = /^[\p{L}][\p{L}\p{M}' .-]*$/u;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-const normalizeSpaces = (value: string): string => value.trim().replace(/\s+/g, ' ');
+/**
+ * Espacios de más y variantes del teclado: iPhone escribe ’ en vez de ' (D’Angelo) y
+ * algunos equipos envían la tilde separada de la letra. El servidor espera la forma simple.
+ */
+const normalizeName = (value: string): string =>
+  value.normalize('NFC').replace(/[’‘ʼ´`]/g, "'").trim().replace(/\s+/g, ' ');
 
 /** Limpia los datos ingresados por el invitado antes de validarlos o enviarlos. */
 export const normalizeReservation = (input: ReservationRequest): ReservationRequest => {
@@ -31,8 +36,8 @@ export const normalizeReservation = (input: ReservationRequest): ReservationRequ
   return {
     giftId: input.giftId,
     quantity: Math.trunc(input.quantity),
-    firstName: normalizeSpaces(input.firstName),
-    lastName: normalizeSpaces(input.lastName),
+    firstName: normalizeName(input.firstName),
+    lastName: normalizeName(input.lastName),
     email: email === '' ? null : email,
   };
 };

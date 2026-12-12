@@ -153,7 +153,7 @@ export const startGardenScene = (canvas: HTMLCanvasElement, reducedMotion: boole
     for (const f of floaters) {
       const { halfWidth, halfHeight } = visibleArea(CAMERA_Z - f.object.position.z, camera.fov, camera.aspect);
       f.object.scale.setScalar(f.scale * size);
-      f.object.position.x = f.side * sideOffset(f.spread, camera.aspect) * halfWidth;
+      f.object.position.x = f.side * sideOffset(f.spread) * halfWidth;
       f.object.position.y = wrap(f.y + scrolled, EDGE) * halfHeight + Math.sin(time * f.speed + f.phase) * 0.6 * size;
     }
   };
