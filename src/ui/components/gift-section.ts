@@ -44,6 +44,7 @@ export class GiftSection {
   private readonly controls: HTMLElement;
   private readonly grid: HTMLElement;
   private readonly notice: HTMLElement;
+  private gridMarkup = '';
 
   constructor(private readonly deps: GiftSectionDeps) {
     this.element = toElement(html`
@@ -68,6 +69,16 @@ export class GiftSection {
   }
 
   private bindEvents(): void {
+    // Foto que no carga → se muestra la ilustración. "error" no burbujea: se escucha en captura.
+    this.grid.addEventListener(
+      'error',
+      (event) => {
+        const image = event.target as HTMLElement;
+        if (image.matches('[data-photo]')) image.closest<HTMLElement>('[data-media]')?.setAttribute('data-broken', '');
+      },
+      true,
+    );
+
     this.element.addEventListener('click', (event) => {
       const target = event.target as HTMLElement;
 
@@ -101,18 +112,18 @@ export class GiftSection {
 
     if (state.status === 'loading' && !state.catalog) {
       this.controls.innerHTML = '';
-      this.grid.innerHTML = skeleton().value;
+      this.setGrid(skeleton().value);
       return;
     }
 
     if (state.status === 'error' && !state.catalog) {
       this.controls.innerHTML = '';
-      this.grid.innerHTML = html`
+      this.setGrid(html`
         <div class="card col-span-full p-10 text-center">
           <p class="text-5xl">🥺</p>
           <p class="mt-4 font-semibold text-ink">${state.errorMessage}</p>
           <button type="button" data-retry class="btn btn-primary mt-6">${icons.refresh('h-5 w-5')} Reintentar</button>
-        </div>`.value;
+        </div>`.value);
       return;
     }
 
@@ -120,10 +131,18 @@ export class GiftSection {
     this.controls.innerHTML = filters(gifts, state.filter).value;
 
     const visible = sortByAvailability(applyFilter(gifts, state.filter));
-    this.grid.innerHTML = visible.length
+    const markup = visible.length
       ? html`${visible.map((g) => giftCard(g))}`.value
       : html`<p class="col-span-full py-10 text-center text-ink-soft">No hay regalos en esta categoría 🌸</p>`.value;
-    this.deps.revealCards?.([...this.grid.querySelectorAll<HTMLElement>('[data-card]')]);
+    if (this.setGrid(markup)) this.deps.revealCards?.([...this.grid.querySelectorAll<HTMLElement>('[data-card]')]);
+  }
+
+  /** Redibuja sólo si algo cambió: evita que las fotos parpadeen en cada refresco automático. */
+  private setGrid(markup: string): boolean {
+    if (markup === this.gridMarkup) return false;
+    this.gridMarkup = markup;
+    this.grid.innerHTML = markup;
+    return true;
   }
 
   private renderNotice(state: AppState): void {

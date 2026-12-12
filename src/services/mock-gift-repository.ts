@@ -4,10 +4,10 @@ import { AppError } from '../domain/errors';
 import type { GiftRepository } from './gift-repository';
 
 const SAMPLE_GIFTS: Gift[] = [
-  { id: 'coche', name: 'Coche de paseo', description: 'Liviano, plegable y con capota para el sol.', category: 'Paseo', imageUrl: '', storeUrl: '', quantityTotal: 1, quantityReserved: 0 },
+  { id: 'coche', name: 'Coche de paseo', description: 'Liviano, plegable y con capota para el sol.', category: 'Paseo', imageUrl: '/apple-touch-icon.png', storeUrl: 'https://example.com/coche', quantityTotal: 1, quantityReserved: 0 },
   { id: 'silla-auto', name: 'Silla para auto', description: 'Grupo 0+ para recién nacidos.', category: 'Paseo', imageUrl: '', storeUrl: '', quantityTotal: 1, quantityReserved: 1 },
-  { id: 'panales-rn', name: 'Pañales recién nacido', description: 'Paquete talla RN / P.', category: 'Higiene', imageUrl: '', storeUrl: '', quantityTotal: null, quantityReserved: 2 },
-  { id: 'toallitas', name: 'Toallitas húmedas', description: 'Sin perfume, pack de 3.', category: 'Higiene', imageUrl: '', storeUrl: '', quantityTotal: null, quantityReserved: 0 },
+  { id: 'panales-rn', name: 'Pañales recién nacido', description: 'Paquete talla RN / P.', category: 'Higiene', imageUrl: '', storeUrl: 'www.example.com/panales', quantityTotal: null, quantityReserved: 2 },
+  { id: 'toallitas', name: 'Toallitas húmedas', description: 'Sin perfume, pack de 3.', category: 'Higiene', imageUrl: '/no-existe.jpg', storeUrl: 'https://example.com/toallitas', quantityTotal: null, quantityReserved: 0 },
   { id: 'tina', name: 'Tina de baño', description: 'Con reductor para recién nacido.', category: 'Higiene', imageUrl: '', storeUrl: '', quantityTotal: 1, quantityReserved: 0 },
   { id: 'bodys', name: 'Set de bodys 0-3 meses', description: 'Algodón, tonos pastel.', category: 'Ropa', imageUrl: '', storeUrl: '', quantityTotal: 1, quantityReserved: 1 },
   { id: 'mamaderas', name: 'Set de mamaderas', description: 'Anticólicos, 3 tamaños.', category: 'Alimentación', imageUrl: '', storeUrl: '', quantityTotal: 1, quantityReserved: 0 },
