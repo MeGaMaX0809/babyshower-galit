@@ -3,6 +3,7 @@ import { defineConfig, type Plugin } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 import { buildIcs, ICS_FILE_NAME } from './src/calendar/ics';
 import { eventConfig } from './src/config/event.config';
+import { createFormatters } from './src/ui/format';
 
 /**
  * URL pública del sitio. WhatsApp y otras redes exigen URLs absolutas en las
@@ -10,10 +11,15 @@ import { eventConfig } from './src/config/event.config';
  */
 const siteUrl = (process.env.VITE_SITE_URL ?? process.env.URL ?? 'https://babyshower-galit.netlify.app').replace(/\/$/, '');
 
-/** Reemplaza %SITE_URL% en index.html y genera el archivo de calendario a partir de event.config.ts. */
+/** Ej.: "Viernes, 15 de enero de 2027 · 17:30 hrs." (texto de la vista previa de WhatsApp). */
+const format = createFormatters(eventConfig);
+const startsAt = new Date(eventConfig.startsAt);
+const eventWhen = `${format.longDate(startsAt)} · ${format.time(startsAt)}`;
+
+/** Reemplaza %SITE_URL% y %EVENT_WHEN% en index.html y genera el archivo de calendario a partir de event.config.ts. */
 const eventAssets = (): Plugin => ({
   name: 'event-assets',
-  transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', siteUrl),
+  transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', siteUrl).replaceAll('%EVENT_WHEN%', eventWhen),
   configureServer(server) {
     server.middlewares.use(`/${ICS_FILE_NAME}`, (_req, res) => {
       res.setHeader('Content-Type', 'text/calendar; charset=utf-8');

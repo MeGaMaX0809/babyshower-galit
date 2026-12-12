@@ -40,7 +40,7 @@ export const createEventDetails = (config: EventConfig, format: Formatters): HTM
           // Sin atributo download: así iPhone muestra "Agregar al calendario" y Android abre su app de calendario.
           html`<a class="${linkClass}" href="/${ICS_FILE_NAME}" type="text/calendar">${icons.calendar('h-4 w-4')} Agregar a mi calendario</a>`,
         )}
-        ${infoCard(icons.clock('h-7 w-7'), 'Hora', html`a las ${format.time(date)}`, html`<span class="text-sm text-ink-soft">Te esperamos puntual 💕</span>`)}
+        ${infoCard(icons.clock('h-7 w-7'), 'Hora', html`desde las ${format.time(date)}`, html`<span class="text-sm text-ink-soft">¡Te esperamos! 💕</span>`)}
         ${infoCard(
           icons.pin('h-7 w-7'),
           'Lugar',

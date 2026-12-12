@@ -14,9 +14,9 @@ describe('buildIcs', () => {
   });
 
   it('convierte la hora local del evento a UTC', () => {
-    // 17:00 en Chile (UTC-3 en verano) = 20:00 UTC.
-    expect(unfolded).toContain('DTSTART:20270116T200000Z');
-    expect(unfolded).toContain('DTEND:20270117T000000Z');
+    // 17:30 en Chile (UTC-3 en verano) = 20:30 UTC.
+    expect(unfolded).toContain('DTSTART:20270115T203000Z');
+    expect(unfolded).toContain('DTEND:20270116T003000Z');
   });
 
   it('escapa comas en la ubicación e incluye el recordatorio', () => {
