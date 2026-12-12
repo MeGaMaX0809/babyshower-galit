@@ -1,128 +1,119 @@
-# 🍓 Baby Shower · El jardín de Galit
+# 🍓 Lista de regalos para un baby shower
 
-Plataforma web gratuita para que los invitados vean la lista de regalos y reserven uno, sin que se repitan.
+Aplicación web donde los invitados ven la lista de regalos, reservan el que quieren dar y pasan a la tienda a comprarlo, sin que dos personas regalen lo mismo.
 
-| Capa | Tecnología | Costo |
-|---|---|---|
-| Frontend | Vite + TypeScript + Tailwind CSS v4 + Three.js | Gratis |
-| Hosting | Netlify o Cloudflare Pages (CDN global) | Gratis |
-| Base de datos | Google Sheets | Gratis |
-| API + correos | Google Apps Script (Web App + MailApp) | Gratis (~100 correos/día) |
+![Lista de regalos con categorías y tarjetas](docs/regalos.jpg)
 
----
+## El contexto
 
-## 1. Correr en local
+Este proyecto nació de una necesidad real: organizar los regalos del baby shower de una persona cercana. Las alternativas no servían del todo. Un grupo de WhatsApp termina en regalos repetidos, y un formulario de Google no impide que dos personas elijan lo mismo.
+
+Había además tres condiciones:
+
+- **Costo cero**, porque es para un solo evento.
+- **Fácil de usar** para invitados de cualquier edad, desde el celular.
+- **Administrable por la familia**, sin tocar código ni aprender una herramienta nueva.
+
+De ahí sale la decisión principal del proyecto: usar **Google Sheets como base de datos**. La familia edita la lista en una hoja de cálculo que ya conoce, y los cambios aparecen en la página en un minuto.
+
+## Qué hace
+
+**Para los invitados**
+- Lista con fotos, filtros por categoría y enlace a la tienda de cada regalo.
+- Reserva con nombre y apellido; el correo es opcional y recibe una confirmación.
+- Dos tipos de regalo: **únicos**, que se bloquean con la primera reserva, y de **cantidad libre**, como los pañales, donde cada persona aporta las unidades que quiera.
+- Detalles del evento, cuenta regresiva, mapa y un archivo de calendario que abre la app del teléfono.
+
+**Para quien organiza**
+- Panel privado con clave: quién reservó qué, buscador, filtros y descarga a Excel.
+
+| Reserva desde el celular | Panel de organización |
+|---|---|
+| <img src="docs/reserva-movil.jpg" alt="Formulario de reserva en un celular" width="260"> | <img src="docs/panel.jpg" alt="Panel con el resumen y las reservas por regalo" width="560"> |
+
+<sub>Capturas del modo demostración, con datos de ejemplo.</sub>
+
+## Pruébalo en tu computador
+
+No necesita cuentas ni configuración: el modo demostración usa datos en memoria.
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173 (modo demostración si no hay VITE_API_URL)
-npm test           # pruebas del dominio
-npm run build      # genera dist/
+npm run dev:demo     # http://localhost:5173
 ```
 
-## 2. Configurar el backend (Google Sheets + Apps Script)
+El panel está en `/organizacion/`; en este modo la clave es `demo123`.
 
-1. Crea una hoja nueva en [sheets.new](https://sheets.new) llamada, por ejemplo, *Baby Shower Galit*.
-2. Menú **Extensiones → Apps Script**.
-3. Crea un archivo por cada archivo de la carpeta `apps-script/` (`Config.gs`, `Main.gs`, `SheetRepository.gs`, `GiftService.gs`, `ReservationService.gs`, `MailService.gs`, `Setup.gs`) y pega su contenido.
-4. En **Configuración del proyecto (⚙️)** activa *"Mostrar el archivo de manifiesto appsscript.json"* y reemplázalo con el de `apps-script/appsscript.json`.
-5. Edita `Config.gs` (correo de quien organiza en `NOTIFY_OWNER_EMAIL`, y `SITE_URL` cuando tengas la URL pública).
-6. Selecciona la función **`setup`** y presiona ▶ **Ejecutar**. Acepta los permisos (Google advertirá que la app no está verificada: *Configuración avanzada → Ir a…*). Se crean las hojas **Regalos** y **Reservas**.
-7. **Implementar → Nueva implementación → Tipo: Aplicación web**
-   - Ejecutar como: **Yo**
-   - Quién tiene acceso: **Cualquier usuario**
-8. Copia la URL que termina en `/exec`.
+## Tecnologías
 
-> ⚠️ Cada vez que cambies código en Apps Script: **Implementar → Gestionar implementaciones → ✏️ → Versión: Nueva versión**. Así la URL no cambia.
-
-### Administrar regalos (hoja `Regalos`)
-
-| Columna | Ejemplo | Notas |
+| Parte | Herramienta | Por qué |
 |---|---|---|
-| `id` | `coche` | Único, sin espacios. No lo cambies después de publicar. |
-| `nombre` | Coche de paseo | |
-| `descripcion` | Liviano y plegable | Opcional |
-| `categoria` | Paseo | Genera los filtros automáticamente |
-| `precio` | 189990 | Opcional. **No se muestra** en la página (sólo referencia interna) |
-| **`libre`** | ☐ / ☑ | **Casilla de verificación** (Insertar → Casilla de verificación). ☐ sin marcar = **regalo único** (coche, bañera): una reserva y se bloquea. ☑ marcada = **sin límite** (pañales, toallitas): cada invitado reserva las unidades que quiera (máx. 99 por reserva) y nunca se bloquea. |
-| `cantidad` | — | Ya no se usa cuando existe la columna `libre` (puede borrarse). Sólo se lee en hojas antiguas sin `libre`. |
-| `imagen_url` | https://…/foto.jpg | Opcional. Foto guardada en `public/gift_images` (se escribe `/gift_images/kit-aseo.jpg`, con la extensión exacta) o enlace **directo a la foto**. Si falta o no carga, se muestra la ilustración |
-| `enlace_tienda` | https://… | Opcional. Página donde se compra: al tocar la imagen del regalo se abre en otra pestaña |
-| `activo` | si / no | `no` oculta el regalo |
-| `orden` | 1 | Orden de aparición |
+| Interfaz | TypeScript y Vite, sin framework | La página es pequeña: así el código propio pesa unos 20 KB comprimido |
+| Estilos | Tailwind CSS 4 | Colores, fuentes y animaciones salen de variables en un solo archivo |
+| Fondo 3D | Three.js | Se descarga después del contenido, para no retrasar la lista |
+| Servidor | Google Apps Script | Gratis, con acceso directo a la hoja y al envío de correos |
+| Datos | Google Sheets | La familia ya sabe usarla |
+| Publicación | Netlify | Se actualiza sola con cada cambio en `main` |
+| Pruebas | Vitest | 35 pruebas de reglas de negocio, servicios y cálculos |
 
-### Ver o cancelar reservas (hoja `Reservas`)
+## Cómo funciona
 
-Ahí verás fecha, regalo, cantidad, nombre, apellido y correo. Para liberar un regalo cambia `estado` a **cancelada** (lista desplegable). Los invitados **nunca** ven quién reservó qué.
+```mermaid
+flowchart LR
+  I[Invitado] --> N[Página en Netlify]
+  N -->|lista y reservas| A[Apps Script]
+  A <--> S[(Google Sheets)]
+  A -->|confirmación| C[Correo]
+  O[Organización] -->|clave| P[Panel privado]
+  P --> A
+```
 
-### Panel de organización (`/organizacion`)
-
-Página privada con quién reservó cada regalo, búsqueda, filtros y descarga a Excel: `https://TU-SITIO.netlify.app/organizacion`.
-No está enlazada desde ninguna parte de la página pública: quien organiza la guarda en favoritos.
-
-> Los papás no deben ver las reservas (es sorpresa). Ojo: la hoja de cálculo, el proyecto de Apps Script
-> (incluida la propiedad `ADMIN_KEY`), el correo de `NOTIFY_OWNER_EMAIL` y la carpeta **Enviados** del Gmail
-> dueño del script también muestran las reservas. Todo eso debe estar en manos de quien organiza.
-
-1. En Apps Script agrega el archivo `AdminService` (contenido de `apps-script/AdminService.gs`) y actualiza `Main`, `GiftService` y `SheetRepository`.
-2. **⚙️ Configuración del proyecto → Propiedades del script → Agregar propiedad**: nombre `ADMIN_KEY`, valor = una clave de al menos 6 caracteres (mejor 10+, sin datos obvios).
-3. **Implementar → Gestionar implementaciones → ✏️ → Nueva versión**.
-4. Comparte la clave sólo con quien organiza, por un canal privado. Para cambiarla, edita la propiedad (no requiere nueva versión).
-
-Seguridad: la clave vive sólo en Apps Script; tras 8 intentos fallidos el panel se bloquea 15 minutos. Para probar sin datos reales: `npm run dev:demo` (clave `demo123`).
-
-## 3. Publicar el frontend (gratis)
-
-### Opción A: Netlify
-1. Sube este proyecto a un repositorio de GitHub.
-2. En [app.netlify.com](https://app.netlify.com) → *Add new site → Import from Git* → elige el repo (detecta `netlify.toml`).
-3. *Site configuration → Environment variables* → `VITE_API_URL` = URL `/exec` de Apps Script.
-4. *Deploy*. Puedes cambiar el subdominio a algo como `babyshower-galit.netlify.app`.
-
-### Opción B: Cloudflare Pages
-*Workers & Pages → Create → Pages → Connect to Git* · Build command `npm run build` · Output `dist` · variable `VITE_API_URL`.
-
-## 4. Disponibilidad (que no se caiga en enero)
-
-- **Hosting estático en CDN**: no hay servidor que se caiga; Netlify y Cloudflare sirven desde cientos de ubicaciones.
-- **Caché del catálogo** en Apps Script (60 s) → respuestas rápidas aunque muchos entren a la vez.
-- **LockService** → dos personas no pueden reservar la última unidad al mismo tiempo.
-- **Respaldo local**: si la API no responde, la página muestra la última lista guardada en el navegador del invitado.
-- **Three.js se carga después** y sólo si el dispositivo soporta WebGL; si falla, la página sigue igual.
-- Endpoint de salud: `TU_URL_EXEC?action=health` (sirve para un monitor gratuito como UptimeRobot).
-- Haz la reserva de prueba unos días antes y revisa la cuota de correo con la función `diagnostico`.
-
-## 5. Arquitectura
+El código está separado por capas, y cada una conoce sólo a la anterior:
 
 ```
 src/
-├── config/            # Parámetros: evento (event.config.ts) y técnicos (app.config.ts)
-├── domain/            # Reglas de negocio puras + tests (sin DOM, sin red)
-├── services/          # Puerto GiftRepository + implementaciones (Apps Script / Mock), caché y caso de uso
-├── ui/                # Componentes, store de estado, utilidades DOM seguras (escape XSS)
-├── three/             # Escena 3D decorativa, carga diferida
-├── styles/main.css    # Design tokens de Tailwind (@theme): colores, fuentes, radios, sombras
-└── main.ts            # Composition root: único lugar donde se conectan las dependencias
-apps-script/           # Backend: transporte (Main) → servicios → repositorio de hojas
+├── domain/      Reglas de negocio puras, sin navegador ni red
+├── services/    Acceso a datos detrás de interfaces
+├── ui/          Componentes, estado y estilos
+├── admin/       Panel de organización
+├── three/       Fondo 3D
+└── config/      Datos del evento y parámetros
+apps-script/     Servidor: transporte → servicios → hoja de cálculo
 ```
 
-- **S**: cada módulo tiene una sola responsabilidad (validar, persistir, renderizar, enviar correo…).
-- **O**: nuevas fuentes de datos se agregan con otra clase en `services/` + una línea en `repository-factory.ts`.
-- **L/I**: `GiftRepository` es una interfaz mínima; `Mock` y `AppsScript` son intercambiables.
-- **D**: la UI depende de `GiftService`/`GiftRepository`, nunca de `fetch` ni de Google directamente.
+La interfaz depende de `GiftRepository`, una interfaz de dos métodos, y no de Google. Por eso el modo demostración funciona igual sin servidor, y cambiar Google Sheets por otra base de datos significa escribir una clase nueva.
 
-### Cambios frecuentes
+## Problemas resueltos
 
-| Quiero cambiar… | Archivo |
+- **Dos invitados reservan lo mismo a la vez.** El servidor toma un bloqueo, vuelve a leer la hoja y recién entonces guarda. Uno reserva y el otro recibe un aviso claro.
+- **La conexión se corta justo al reservar.** La reserva pudo haber entrado, así que en lugar de «inténtalo de nuevo» se le pide revisar la lista antes de repetir.
+- **El servidor no responde.** La página muestra la última lista guardada en el navegador, con un aviso.
+- **Privacidad.** La lista pública entrega sólo cantidades. Los nombres exigen una clave que se valida en el servidor y se bloquea tras varios intentos fallidos.
+- **Datos escritos por personas.** Todo texto se escapa antes de mostrarse, y se neutralizan las fórmulas en la hoja y en el Excel.
+- **Accesibilidad.** Con «reducir movimiento» activado, las animaciones se vuelven un desvanecido suave y el fondo queda quieto.
+
+## Flujo de trabajo
+
+| Rama | Para qué |
 |---|---|
-| Fecha, lugar, textos, nombre | `src/config/event.config.ts` y `apps-script/Config.gs` |
-| Colores, tipografías, bordes | `src/styles/main.css` (`@theme`) |
-| Imagen de invitación | `public/invitacion.jpg` y luego `npm run imagenes` (regenera la vista previa de WhatsApp y el ícono de iPhone) |
-| Ilustración de cada regalo | `src/config/illustrations.config.ts` (palabras clave) o columna `imagen_url` |
-| Dibujos de las ilustraciones | `src/ui/illustrations/art.ts` |
-| Intensidad de animaciones | variables `--motion-*` y `--hero-*` en `src/styles/main.css` |
-| Recordatorio del calendario | `reminderHoursBefore` en `src/config/event.config.ts` |
+| `main` | Lo que está publicado. Cada fusión aquí despliega en Netlify. |
+| `development` | Donde se integran los cambios. No despliega nada. |
+| `feat/…`, `fix/…` | Un cambio puntual. Sale de `development` y vuelve a ella. |
 
-> El archivo `evento.ics` (botón "Agregar a mi calendario") se genera solo en cada build a partir de `event.config.ts`.
-| Elementos 3D | `src/three/garden-scene.ts` (`sceneTheme`) |
-| Texto del correo | `apps-script/MailService.gs` |
+```bash
+git switch development && git pull
+git switch -c feat/mi-cambio          # trabajar y hacer commit
+git push -u origin feat/mi-cambio     # abrir el PR hacia development
+```
+
+Para publicar se abre un PR de `development` hacia `main`, con todo lo acumulado en una sola versión.
+
+> Las fotos de `public/gift_images` viajan con el código y siguen este flujo. La hoja de regalos no: sus cambios se ven en ~1 minuto.
+
+## Más información
+
+- [Configuración y puesta en marcha](docs/CONFIGURACION.md): servidor en Google, publicación y ajustes frecuentes.
+
+---
+
+Hecho por [MeGaMaX0809](https://github.com/MeGaMaX0809).
