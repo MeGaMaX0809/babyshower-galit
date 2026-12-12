@@ -124,6 +124,9 @@ dialog::backdrop {
 }
 
 /* Tarjetas de regalos: aparición escalonada una sola vez. "backwards" no pisa el filtro de las reservadas. */
+.card-wait {
+  opacity: 0;
+}
 .card-enter {
   animation: card-in 600ms var(--motion-ease) var(--reveal-delay, 0ms) backwards;
 }
@@ -133,6 +136,10 @@ dialog::backdrop {
     transform: translateY(12px) scale(0.98);
     filter: blur(4px);
   }
+}
+
+@keyframes card-fade {
+  from { opacity: 0; }
 }
 
 /* Portada: se desvanece y desenfoca suavemente al bajar (--hero-fade va de 0 a 1). */
@@ -161,6 +168,14 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Sin desplazamientos ni desenfoques: las apariciones quedan sólo como un fade. */
+  :root {
+    --motion-distance: 0px;
+    --motion-blur: 0px;
+    --hero-max-blur: 0px;
+  }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { transition: opacity var(--motion-duration) ease !important; }
+  .card-enter { animation: card-fade 600ms ease var(--reveal-delay, 0ms) backwards !important; }
 }
