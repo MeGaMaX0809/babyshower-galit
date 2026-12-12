@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyFilter,
+  categoriesOf,
+  categoryLabel,
   isMultiple,
   MAX_UNITS_PER_RESERVATION,
   maxPerReservation,
@@ -53,6 +55,13 @@ describe('gift', () => {
     const list = [gift({ id: 'a' }), gift({ id: 'b', category: 'Paseo' }), gift({ id: 'c', quantityReserved: 1 })];
     expect(applyFilter(list, { category: 'Paseo', onlyAvailable: false }).map((g) => g.id)).toEqual(['b']);
     expect(applyFilter(list, { category: null, onlyAvailable: true }).map((g) => g.id)).toEqual(['a', 'b']);
+  });
+
+  it('deja «otros» al final de las categorías, en mayúscula o minúscula', () => {
+    const list = ['otros', 'Ropa', 'Alimentación', 'Paseo'].map((category) => gift({ category }));
+    expect(categoriesOf(list)).toEqual(['Alimentación', 'Paseo', 'Ropa', 'otros']);
+    expect(categoriesOf([gift({ category: 'OTROS' }), gift({ category: 'Ropa' })])).toEqual(['Ropa', 'OTROS']);
+    expect(categoryLabel('otros')).toBe('Otros');
   });
 
   it('ordena disponibles primero respetando el orden original', () => {

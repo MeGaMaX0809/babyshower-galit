@@ -1,4 +1,4 @@
-import { isMultiple, isUnlimited, progressOf, remainingOf, statusOf, type Gift } from '../../domain/gift';
+import { categoryLabel, isMultiple, isUnlimited, progressOf, remainingOf, statusOf, type Gift } from '../../domain/gift';
 import { html, safeUrl, type SafeHtml } from '../dom';
 import { icons } from '../icons';
 import { illustration } from '../illustrations/art';
@@ -83,7 +83,7 @@ export const giftCard = (gift: Gift): SafeHtml => {
     <article data-card="${gift.id}" class="card group flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)] ${reserved ? 'opacity-70 saturate-50' : ''}">
       <div class="relative">
         ${giftMedia(gift, storeUrl)}
-        <div class="pointer-events-none absolute top-3 left-3"><span class="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-leaf-700">${gift.category}</span></div>
+        <div class="pointer-events-none absolute top-3 left-3"><span class="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-leaf-700">${categoryLabel(gift.category)}</span></div>
         <div class="pointer-events-none absolute top-3 right-3">${statusBadge(gift)}</div>
       </div>
       <div class="flex flex-1 flex-col p-5">

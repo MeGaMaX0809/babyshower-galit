@@ -1,3 +1,5 @@
+import { normalizeText } from './text';
+
 /** Entidad de dominio: un regalo de la lista. Sin dependencias de UI ni de red. */
 export interface Gift {
   readonly id: string;
@@ -57,8 +59,18 @@ export const applyFilter = (gifts: readonly Gift[], filter: GiftFilter): Gift[] 
       (!filter.onlyAvailable || remainingOf(g) > 0),
   );
 
+/** Categorías "cajón de sastre": siempre van al final, se escriban como se escriban. */
+const CATCH_ALL_CATEGORIES = ['otro', 'otros', 'otras', 'varios'];
+const isCatchAll = (category: string): boolean => CATCH_ALL_CATEGORIES.includes(normalizeText(category));
+
+/** Categorías en orden alfabético, con "Otros" al final. */
 export const categoriesOf = (gifts: readonly Gift[]): string[] =>
-  [...new Set(gifts.map((g) => g.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  [...new Set(gifts.map((g) => g.category).filter(Boolean))].sort(
+    (a, b) => Number(isCatchAll(a)) - Number(isCatchAll(b)) || a.localeCompare(b, 'es'),
+  );
+
+/** Nombre para mostrar: con mayúscula inicial aunque en la hoja esté en minúscula. */
+export const categoryLabel = (category: string): string => category.charAt(0).toUpperCase() + category.slice(1);
 
 /** Disponibles primero; dentro de cada grupo se respeta el orden original. */
 export const sortByAvailability = (gifts: readonly Gift[]): Gift[] =>

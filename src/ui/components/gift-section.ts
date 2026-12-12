@@ -1,6 +1,7 @@
 ﻿import {
   applyFilter,
   categoriesOf,
+  categoryLabel,
   remainingOf,
   sortByAvailability,
   type Gift,
@@ -28,7 +29,7 @@ const filters = (gifts: Gift[], filter: GiftFilter) => {
     <div class="flex flex-wrap items-center justify-center gap-2">
       <button type="button" class="chip" data-category="" aria-pressed="${filter.category === null}">Todos</button>
       ${categories.map(
-        (c) => html`<button type="button" class="chip" data-category="${c}" aria-pressed="${filter.category === c}">${c}</button>`,
+        (c) => html`<button type="button" class="chip" data-category="${c}" aria-pressed="${filter.category === c}">${categoryLabel(c)}</button>`,
       )}
     </div>
     <label class="mt-4 flex cursor-pointer items-center justify-center gap-2 text-sm font-semibold text-ink-soft">
