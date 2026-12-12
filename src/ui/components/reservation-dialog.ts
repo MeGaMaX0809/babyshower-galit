@@ -175,7 +175,7 @@ export class ReservationDialog {
       this.deps.onCatalogChanged();
     } catch (error) {
       this.setFormError(form, toFriendlyMessage(error));
-      if (error instanceof AppError && (error.code === 'NOT_AVAILABLE' || error.code === 'INSUFFICIENT_QUANTITY')) {
+      if (error instanceof AppError && ['NOT_AVAILABLE', 'INSUFFICIENT_QUANTITY', 'UNCONFIRMED'].includes(error.code)) {
         this.deps.onCatalogChanged();
       }
     } finally {

@@ -16,7 +16,7 @@ export const createHero = (config: EventConfig, format: Formatters): HTMLElement
         <p class="mx-auto mt-6 max-w-xl text-lg text-ink-soft lg:mx-0">
           ${config.tagline} <span class="font-display text-2xl text-berry-500">${config.babyName}</span> 💕
         </p>
-        <div class="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
+        <div data-hero-actions class="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
           <a href="#regalos" class="btn btn-primary text-lg">${icons.gift()} Ver lista de regalos</a>
           <a href="#evento" class="btn btn-ghost text-lg">${icons.calendar()} Detalles del evento</a>
         </div>

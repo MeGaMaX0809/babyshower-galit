@@ -15,6 +15,7 @@ import { ReservationDialog } from './ui/components/reservation-dialog';
 import { query } from './ui/dom';
 import { createFormatters } from './ui/format';
 import { createCardRevealer, setupHeroScrollFade, setupScrollReveal } from './ui/motion';
+import { applyMotionPreference, createMotionToggle } from './ui/motion-preference';
 import { createAppStore } from './ui/state';
 import { loadDecorativeScene } from './three/load-scene';
 
@@ -22,6 +23,7 @@ import { loadDecorativeScene } from './three/load-scene';
  * Composition root: aquí (y sólo aquí) se instancian y conectan las dependencias.
  */
 const bootstrap = (): void => {
+  applyMotionPreference();
   const root = query(document, '#app');
   const format = createFormatters(eventConfig);
   const store = createAppStore();
@@ -53,7 +55,10 @@ const bootstrap = (): void => {
   });
 
   const main = document.createElement('main');
-  main.append(createHero(eventConfig, format), createEventDetails(eventConfig, format), giftSection.element);
+  const hero = createHero(eventConfig, format);
+  const motionToggle = createMotionToggle();
+  if (motionToggle) query(hero, '[data-hero-actions]').after(motionToggle);
+  main.append(hero, createEventDetails(eventConfig, format), giftSection.element);
   root.append(createHeader(eventConfig), main, createFooter(eventConfig, appConfig.dataSource === 'mock'), dialog.element);
 
   setupScrollReveal(main);

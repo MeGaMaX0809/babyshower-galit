@@ -29,18 +29,19 @@ export class AppsScriptClient {
     return this.request<T>(url.toString(), { method: 'GET' });
   }
 
-  post<T>(body: Record<string, unknown>): Promise<T> {
-    return this.request<T>(this.baseUrl, {
+  post<T>(body: Record<string, unknown>, timeoutMs = this.timeoutMs): Promise<T> {
+    const init: RequestInit = {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(body),
       cache: 'no-store',
-    });
+    };
+    return this.request<T>(this.baseUrl, init, timeoutMs);
   }
 
-  private async request<T>(url: string, init: RequestInit): Promise<T> {
+  private async request<T>(url: string, init: RequestInit, timeoutMs = this.timeoutMs): Promise<T> {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     let response: Response;
     try {

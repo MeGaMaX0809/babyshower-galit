@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyFilter,
+  categoriesOf,
+  categoryLabel,
   isMultiple,
   MAX_UNITS_PER_RESERVATION,
   maxPerReservation,
@@ -55,6 +57,13 @@ describe('gift', () => {
     expect(applyFilter(list, { category: null, onlyAvailable: true }).map((g) => g.id)).toEqual(['a', 'b']);
   });
 
+  it('deja «otros» al final de las categorías, en mayúscula o minúscula', () => {
+    const list = ['otros', 'Ropa', 'Alimentación', 'Paseo'].map((category) => gift({ category }));
+    expect(categoriesOf(list)).toEqual(['Alimentación', 'Paseo', 'Ropa', 'otros']);
+    expect(categoriesOf([gift({ category: 'OTROS' }), gift({ category: 'Ropa' })])).toEqual(['Ropa', 'OTROS']);
+    expect(categoryLabel('otros')).toBe('Otros');
+  });
+
   it('ordena disponibles primero respetando el orden original', () => {
     const list = [gift({ id: 'a', quantityReserved: 1 }), gift({ id: 'b' }), gift({ id: 'c' })];
     expect(sortByAvailability(list).map((g) => g.id)).toEqual(['b', 'c', 'a']);
@@ -68,6 +77,12 @@ describe('reservation', () => {
     const r = normalizeReservation(base);
     expect(r.firstName).toBe('María José');
     expect(r.email).toBeNull();
+  });
+
+  it('acepta el apóstrofo y las tildes de cualquier teclado', () => {
+    const r = normalizeReservation({ ...base, firstName: 'Jose\u0301', lastName: 'D’Angelo' });
+    expect(r).toMatchObject({ firstName: 'José', lastName: "D'Angelo" });
+    expect(validateReservation(r, gift())).toEqual({});
   });
 
   it('acepta una reserva válida', () => {
