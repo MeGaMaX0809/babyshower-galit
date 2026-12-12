@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "dev:demo": "vite --mode demo",
+    "imagenes": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/generar-imagenes.ps1",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",

@@ -19,8 +19,8 @@ var CONFIG = {
   EVENT: {
     BABY_NAME: 'Galit',
     TITLE: 'El jardín de Galit',
-    DATE_TEXT: 'Sábado 16 de enero de 2027 a las 17:00 hrs.',
-    VENUE: 'Salón Dulces Momentos, Av. Las Flores 1234',
+    DATE_TEXT: 'Viernes 15 de enero de 2027, desde las 17:30 hrs.',
+    VENUE: 'Avenida Portugal 910, Salón de eventos',
     SITE_URL: '', // URL pública de la página (opcional, se incluye en el correo)
   },
 

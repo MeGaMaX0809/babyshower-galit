@@ -117,7 +117,7 @@ apps-script/           # Backend: transporte (Main) → servicios → repositori
 |---|---|
 | Fecha, lugar, textos, nombre | `src/config/event.config.ts` y `apps-script/Config.gs` |
 | Colores, tipografías, bordes | `src/styles/main.css` (`@theme`) |
-| Imagen de invitación | `public/invitacion.jpg` (y regenerar `public/og-invitacion.jpg`, 1200×630, para WhatsApp) |
+| Imagen de invitación | `public/invitacion.jpg` y luego `npm run imagenes` (regenera la vista previa de WhatsApp y el ícono de iPhone) |
 | Ilustración de cada regalo | `src/config/illustrations.config.ts` (palabras clave) o columna `imagen_url` |
 | Dibujos de las ilustraciones | `src/ui/illustrations/art.ts` |
 | Intensidad de animaciones | variables `--motion-*` y `--hero-*` en `src/styles/main.css` |

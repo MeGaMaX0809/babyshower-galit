@@ -26,7 +26,7 @@ export const createHero = (config: EventConfig, format: Formatters): HTMLElement
           src="${config.invitationImage}"
           alt="Invitación al ${config.eyebrow} de ${config.babyName}"
           class="w-full rotate-2 rounded-[var(--radius-card)] border-8 border-white shadow-[var(--shadow-lift)]"
-          width="843" height="1264" fetchpriority="high"
+          width="1024" height="1535" fetchpriority="high"
         />
       </figure>
     </section>
