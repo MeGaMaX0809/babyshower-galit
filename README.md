@@ -20,6 +20,24 @@ npm test           # pruebas del dominio
 npm run build      # genera dist/
 ```
 
+### Flujo de trabajo
+
+| Rama | Para qué |
+|---|---|
+| `main` | Lo que está publicado. Cada fusión aquí despliega en Netlify. |
+| `development` | Donde se integran los cambios. No despliega nada. |
+| `feat/…`, `fix/…` | Un cambio puntual. Sale de `development` y vuelve a ella. |
+
+```bash
+git switch development && git pull
+git switch -c feat/mi-cambio          # trabajar y hacer commit
+git push -u origin feat/mi-cambio     # abrir el PR hacia development
+```
+
+Para publicar se abre un PR de `development` hacia `main`, con todo lo acumulado en una sola versión.
+
+> Las fotos de `public/gift_images` viajan con el código y siguen este flujo. La hoja de regalos no: sus cambios se ven en ~1 minuto.
+
 ## 2. Configurar el backend (Google Sheets + Apps Script)
 
 1. Crea una hoja nueva en [sheets.new](https://sheets.new) llamada, por ejemplo, *Baby Shower Galit*.
