@@ -46,11 +46,21 @@ export const query = <T extends Element = HTMLElement>(root: ParentNode, selecto
   return element;
 };
 
-/** Sanitiza URLs externas: sólo http(s). */
+/**
+ * Limpia un enlace escrito a mano en la hoja. Devuelve '' si no es utilizable.
+ * - Sólo permite http(s): descarta javascript:, data:, etc.
+ * - Completa "https://" si falta (ej. "www.tienda.cl/producto").
+ * - Acepta rutas del propio sitio (ej. "/regalos/cuna.jpg").
+ */
 export const safeUrl = (url: string): string => {
+  const text = url.trim();
+  if (!text) return '';
+  if (/^\/(?!\/)/.test(text)) return text;
+  const hasScheme = /^https?:\/\//i.test(text);
   try {
-    const parsed = new URL(url, window.location.origin);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.toString() : '';
+    const parsed = new URL(hasScheme ? text : `https://${text}`);
+    // Sin esquema, se exige un dominio con punto para no convertir texto suelto en enlace.
+    return hasScheme || parsed.hostname.includes('.') ? parsed.toString() : '';
   } catch {
     return '';
   }
