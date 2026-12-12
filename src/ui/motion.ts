@@ -1,19 +1,15 @@
 /**
  * Efectos de movimiento sutiles. Principios:
  * - Nunca bloquean la interacción: el contenido es usable aunque la animación no ocurra.
- * - Se desactivan por completo si el dispositivo pide "reducir movimiento".
+ * - Si el dispositivo pide "reducir movimiento", queda sólo el desvanecido: el
+ *   desplazamiento y el desenfoque se anulan en styles/main.css.
  * - Cada tarjeta se anima una sola vez (los refrescos automáticos no la vuelven a animar).
  */
-export interface MotionOptions {
-  readonly reducedMotion: boolean;
-}
-
-const prefersReducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Secciones con [data-reveal]: aparecen con fade + leve desenfoque al entrar en pantalla. */
-export const setupScrollReveal = (root: ParentNode, options: MotionOptions = { reducedMotion: prefersReducedMotion() }): void => {
+export const setupScrollReveal = (root: ParentNode): void => {
   const targets = [...root.querySelectorAll<HTMLElement>('[data-reveal]')];
-  if (options.reducedMotion || !('IntersectionObserver' in window)) return;
+  if (!('IntersectionObserver' in window)) return;
 
   const observer = new IntersectionObserver(
     (entries) => {
@@ -32,22 +28,38 @@ export const setupScrollReveal = (root: ParentNode, options: MotionOptions = { r
   }
 };
 
-/** Tarjetas de regalos: fade escalonado sólo la primera vez que se muestran. */
-export const createCardRevealer = (options: MotionOptions = { reducedMotion: prefersReducedMotion() }) => {
-  const seen = new Set<string>();
+/**
+ * Tarjetas de regalos: fade escalonado cuando entran en pantalla, sólo la primera vez.
+ * Hasta entonces esperan ocultas (card-wait), para que el efecto no ocurra fuera de la vista.
+ */
+export const createCardRevealer = () => {
   const STAGGER_MS = 60;
   const MAX_DELAY_MS = 360;
+  if (!('IntersectionObserver' in window)) return (): void => {};
+
+  const seen = new Set<string>();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries
+        .filter((entry) => entry.isIntersecting)
+        .forEach((entry, index) => {
+          const card = entry.target as HTMLElement;
+          observer.unobserve(card);
+          seen.add(card.dataset.card ?? '');
+          card.style.setProperty('--reveal-delay', `${Math.min(index * STAGGER_MS, MAX_DELAY_MS)}ms`);
+          card.classList.replace('card-wait', 'card-enter');
+        });
+    },
+    { threshold: 0.08 },
+  );
 
   return (cards: HTMLElement[]): void => {
-    let index = 0;
+    // La grilla se redibujó: las tarjetas anteriores ya no existen.
+    observer.disconnect();
     for (const card of cards) {
-      const id = card.dataset.card ?? '';
-      if (seen.has(id)) continue;
-      seen.add(id);
-      if (options.reducedMotion) continue;
-      card.style.setProperty('--reveal-delay', `${Math.min(index * STAGGER_MS, MAX_DELAY_MS)}ms`);
-      card.classList.add('card-enter');
-      index++;
+      if (seen.has(card.dataset.card ?? '')) continue;
+      card.classList.add('card-wait');
+      observer.observe(card);
     }
   };
 };
@@ -57,9 +69,9 @@ export const createCardRevealer = (options: MotionOptions = { reducedMotion: pre
  * mientras salen por la parte superior de la pantalla (nunca mientras se leen).
  * Usa requestAnimationFrame para no afectar el rendimiento del scroll.
  */
-export const setupHeroScrollFade = (root: ParentNode, options: MotionOptions = { reducedMotion: prefersReducedMotion() }): void => {
+export const setupHeroScrollFade = (root: ParentNode): void => {
   const elements = [...root.querySelectorAll<HTMLElement>('[data-hero-content]')];
-  if (options.reducedMotion || elements.length === 0) return;
+  if (elements.length === 0) return;
   let ticking = false;
 
   const update = () => {

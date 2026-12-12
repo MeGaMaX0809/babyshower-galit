@@ -136,6 +136,8 @@ export const startGardenScene = (canvas: HTMLCanvasElement, reducedMotion: boole
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    // Cambiar el tamaño borra el lienzo: se redibuja, porque sin animación no hay otro cuadro.
+    renderer.render(scene, camera);
   };
   resize();
 
@@ -162,9 +164,7 @@ export const startGardenScene = (canvas: HTMLCanvasElement, reducedMotion: boole
   };
 
   window.addEventListener('resize', resize);
-  if (reducedMotion) {
-    renderer.render(scene, camera);
-  } else {
+  if (!reducedMotion) {
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     frame = requestAnimationFrame(tick);
